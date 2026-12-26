@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Archive, RotateCcw, FileText, FolderOpen, X, CheckCircle2 } from "lucide-react";
 import { api } from "../api";
 import type { BackupEntry, ChangeReportEntry } from "../types";
+import { useI18n } from "../i18n";
 
 interface BackupsModalProps {
   open: boolean;
@@ -10,6 +11,7 @@ interface BackupsModalProps {
 }
 
 export const BackupsModal: React.FC<BackupsModalProps> = ({ open, onClose, onRestored }) => {
+  const { t } = useI18n();
   const [backupDir, setBackupDir] = useState("");
   const [backups, setBackups] = useState<BackupEntry[]>([]);
   const [reports, setReports] = useState<ChangeReportEntry[]>([]);
@@ -40,10 +42,10 @@ export const BackupsModal: React.FC<BackupsModalProps> = ({ open, onClose, onRes
   async function handleRestore(entry: BackupEntry) {
     try {
       const res = await api.restoreBackup(entry.base);
-      setMessage(`Restored ${entry.cpk_name} from ${entry.stamp}.`);
+      setMessage(t("Restored {cpk} from {stamp}.", { cpk: entry.cpk_name, stamp: entry.stamp }));
       onRestored(res.reloaded);
     } catch (e) {
-      setMessage(`Restore failed: ${e}`);
+      setMessage(t("Restore failed: {err}", { err: String(e) }));
     }
   }
 
@@ -53,7 +55,7 @@ export const BackupsModal: React.FC<BackupsModalProps> = ({ open, onClose, onRes
       setReportTitle(rep.name);
       setReportText(res.content);
     } catch (e) {
-      setMessage(`Could not read report: ${e}`);
+      setMessage(t("Could not read report: {err}", { err: String(e) }));
     }
   }
 
@@ -70,7 +72,7 @@ export const BackupsModal: React.FC<BackupsModalProps> = ({ open, onClose, onRes
           <div className="flex items-center gap-2">
             <Archive className="h-4 w-4" style={{ color: "var(--pf-accent)" }} />
             <h2 className="text-sm font-bold" style={{ color: "var(--pf-fg)" }}>
-              Backups & Change Reports
+              {t("Backups & Change Reports")}
             </h2>
           </div>
           <div className="flex items-center gap-2">
@@ -85,7 +87,7 @@ export const BackupsModal: React.FC<BackupsModalProps> = ({ open, onClose, onRes
                 }}
               >
                 <FolderOpen className="h-3.5 w-3.5" />
-                Open Folder
+                {t("Open Folder")}
               </button>
             )}
             <button
@@ -116,11 +118,11 @@ export const BackupsModal: React.FC<BackupsModalProps> = ({ open, onClose, onRes
           {/* Left: Backups */}
           <div className="border-r p-4 overflow-y-auto space-y-2" style={{ borderColor: "var(--pf-line)" }}>
             <div className="text-[11px] font-bold uppercase tracking-wider mb-2" style={{ color: "var(--pf-dim)" }}>
-              Snapshots ({backups.length})
+              {t("Snapshots ({n})", { n: backups.length })}
             </div>
             {backups.length === 0 ? (
               <div className="text-xs" style={{ color: "var(--pf-hint)" }}>
-                No backups created yet. Every save automatically takes a backup first.
+                {t("No backups created yet. Every save automatically takes a backup first.")}
               </div>
             ) : (
               backups.map((b) => (
@@ -131,7 +133,7 @@ export const BackupsModal: React.FC<BackupsModalProps> = ({ open, onClose, onRes
                 >
                   <div className="min-w-0">
                     <div className="text-xs font-semibold truncate" style={{ color: "var(--pf-fg)" }}>
-                      {b.cpk_name} · {b.kind || "backup"}
+                      {b.cpk_name} · {b.kind || t("backup")}
                     </div>
                     <div className="text-[11px] font-mono truncate" style={{ color: "var(--pf-hint)" }}>
                       {b.stamp} · {b.mode} ({(b.file_size / (1024 * 1024)).toFixed(1)} MB)
@@ -147,7 +149,7 @@ export const BackupsModal: React.FC<BackupsModalProps> = ({ open, onClose, onRes
                     }}
                   >
                     <RotateCcw className="h-3 w-3" />
-                    Restore
+                    {t("Restore")}
                   </button>
                 </div>
               ))
@@ -157,11 +159,11 @@ export const BackupsModal: React.FC<BackupsModalProps> = ({ open, onClose, onRes
           {/* Right: Change Reports */}
           <div className="p-4 overflow-y-auto flex flex-col gap-2">
             <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--pf-dim)" }}>
-              Save Change Logs ({reports.length})
+              {t("Save Change Logs ({n})", { n: reports.length })}
             </div>
             {reports.length === 0 ? (
               <div className="text-xs" style={{ color: "var(--pf-hint)" }}>
-                No change reports yet.
+                {t("No change reports yet.")}
               </div>
             ) : (
               <div className="space-y-1.5 max-h-40 overflow-y-auto">

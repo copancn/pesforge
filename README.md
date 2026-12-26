@@ -12,6 +12,8 @@
 ![Python](https://img.shields.io/badge/python-3.10%2B%20(stdlib%20only)-ab937c?style=flat-square&labelColor=1a1511)
 ![Platforms](https://img.shields.io/badge/Windows%20%7C%20Linux%20AppImage%20%C2%B7%20.deb%20%C2%B7%20.rpm%20%C2%B7%20MSI%20%C2%B7%20NSIS-ab937c?style=flat-square&labelColor=1a1511)
 
+**English** | [简体中文](README.zh-CN.md)
+
 Reads and surgically patches **PES 5**, **PES 6**, **PES 2015**, **PES 2019**, and **PES 2021 / SP Football Life** databases natively on Linux and Windows — no WINE tools, no temporary CPK unpacks, and zero third-party Python dependencies.
 
 </div>
@@ -40,6 +42,7 @@ Reads and surgically patches **PES 5**, **PES 6**, **PES 2015**, **PES 2019**, a
 - **Workflow & Batch Power:** `Ctrl+K` Command Palette, full Undo/Redo with keystroke coalescing, side-by-side Player Compare modal, multi-player Batch Edit Bar (set, add delta, scale %, country, foot, skills), and per-field/per-player revert.
 - **Zero-Rebuild Surgical Writes:** Modifies only changed table byte ranges inside multi-gigabyte CPKs, paired with automatic timestamped backups, one-click In-App Restore, and readable change reports.
 - **4 Contrast-Verified Palettes:** `amber`, `crimson`, `ice`, and `pitch` across **Dark** and **Light** modes (syncing with your desktop color-scheme preference).
+- **Bilingual UI:** English and Simplified Chinese (`跟随系统 / English / 简体中文`), switchable from the Settings panel and persisted in `config.json`.
 - **Scriptable Terminal CLI (`pesforge-cli`):** Search, inspect, edit, export/import CSV/TSV, transfer squads, and manage backups directly from the shell.
 
 <details>

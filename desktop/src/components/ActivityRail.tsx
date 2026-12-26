@@ -9,8 +9,10 @@ import {
   Moon,
   Monitor,
   Command,
+  Languages,
 } from "lucide-react";
 import type { ConfigAndTheme } from "../types";
+import { useI18n } from "../i18n";
 
 interface ActivityRailProps {
   loaded: boolean;
@@ -34,6 +36,12 @@ const PALETTE_SWATCH: Record<string, string> = {
   pitch: "#5cd995",
 };
 
+const LANG_OPTIONS = [
+  { id: "auto", label: "Follow System" },
+  { id: "en", label: "English" },
+  { id: "zh", label: "简体中文" },
+];
+
 export const ActivityRail: React.FC<ActivityRailProps> = ({
   loaded,
   checkedCount,
@@ -47,6 +55,7 @@ export const ActivityRail: React.FC<ActivityRailProps> = ({
   onOpenCommandPalette,
   onUpdateConfig,
 }) => {
+  const { t, tl } = useI18n();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const popRef = useRef<HTMLDivElement>(null);
 
@@ -62,6 +71,7 @@ export const ActivityRail: React.FC<ActivityRailProps> = ({
   }, [settingsOpen]);
 
   const currentMode = (themeState?.config.mode || "").toLowerCase();
+  const currentLang = (themeState?.config.lang || "auto").toLowerCase();
 
   return (
     <nav
@@ -70,7 +80,7 @@ export const ActivityRail: React.FC<ActivityRailProps> = ({
         backgroundColor: "var(--pf-panel)",
         borderColor: "var(--pf-line)",
       }}
-      aria-label="Workspace navigation"
+      aria-label={t("Workspace navigation")}
     >
       {/* Top primary tools */}
       <div className="flex flex-col items-center gap-1 w-full">
@@ -82,7 +92,11 @@ export const ActivityRail: React.FC<ActivityRailProps> = ({
             borderLeft: !compareOpen && !backupsOpen && !importOpen ? "2px solid var(--pf-accent)" : "2px solid transparent",
             color: !compareOpen && !backupsOpen && !importOpen ? "var(--pf-accent_text)" : "var(--pf-dim)",
           }}
-          title={checkedCount > 0 ? `Roster & Player Inspector (${checkedCount} ticked for batch edit)` : "Roster & Player Inspector"}
+          title={
+            checkedCount > 0
+              ? t("Roster & Player Inspector ({n} ticked for batch edit)", { n: checkedCount })
+              : t("Roster & Player Inspector")
+          }
         >
           <Users className="h-[18px] w-[18px]" />
           {checkedCount > 0 && (
@@ -103,8 +117,8 @@ export const ActivityRail: React.FC<ActivityRailProps> = ({
             backgroundColor: importOpen ? "var(--pf-sel)" : "transparent",
             borderLeft: importOpen ? "2px solid var(--pf-accent)" : "2px solid transparent",
           }}
-          title="Open / Switch Database (Ctrl+O)"
-          aria-label="Open database"
+          title={t("Open / Switch Database (Ctrl+O)")}
+          aria-label={t("Open database")}
         >
           <FolderOpen className="h-[18px] w-[18px]" />
         </button>
@@ -119,8 +133,8 @@ export const ActivityRail: React.FC<ActivityRailProps> = ({
                 backgroundColor: compareOpen ? "var(--pf-sel)" : "transparent",
                 borderLeft: compareOpen ? "2px solid var(--pf-accent)" : "2px solid transparent",
               }}
-              title="Compare Players Side-by-Side"
-              aria-label="Compare players"
+              title={t("Compare Players Side-by-Side")}
+              aria-label={t("Compare players")}
             >
               <GitCompareArrows className="h-[18px] w-[18px]" />
             </button>
@@ -129,8 +143,8 @@ export const ActivityRail: React.FC<ActivityRailProps> = ({
               onClick={onOpenCommandPalette}
               className="flex w-full items-center justify-center py-2 transition-colors hover:bg-[var(--pf-hover)] cursor-pointer"
               style={{ color: "var(--pf-dim)" }}
-              title="Command Palette (Ctrl+K)"
-              aria-label="Command Palette"
+              title={t("Command Palette (Ctrl+K)")}
+              aria-label={t("Command Palette")}
             >
               <Command className="h-[18px] w-[18px]" />
             </button>
@@ -145,8 +159,8 @@ export const ActivityRail: React.FC<ActivityRailProps> = ({
             backgroundColor: backupsOpen ? "var(--pf-sel)" : "transparent",
             borderLeft: backupsOpen ? "2px solid var(--pf-accent)" : "2px solid transparent",
           }}
-          title="Backups & Restore"
-          aria-label="Backups"
+          title={t("Backups & Restore")}
+          aria-label={t("Backups")}
         >
           <Archive className="h-[18px] w-[18px]" />
         </button>
@@ -161,8 +175,8 @@ export const ActivityRail: React.FC<ActivityRailProps> = ({
             color: settingsOpen ? "var(--pf-accent_text)" : "var(--pf-dim)",
             backgroundColor: settingsOpen ? "var(--pf-sel)" : "transparent",
           }}
-          title="Theme, Palette & Backup Settings"
-          aria-label="Settings"
+          title={t("Theme, Palette & Backup Settings")}
+          aria-label={t("Settings")}
         >
           <Settings className="h-[18px] w-[18px]" />
         </button>
@@ -179,22 +193,52 @@ export const ActivityRail: React.FC<ActivityRailProps> = ({
               className="text-[11px] font-bold uppercase tracking-wider mb-3"
               style={{ color: "var(--pf-accent_text)" }}
             >
-              Appearance & Studio
+              {t("Appearance & Studio")}
+            </div>
+
+            {/* Language */}
+            <div className="mb-3">
+              <label className="flex items-center gap-1.5 text-[11px] font-medium mb-1.5" style={{ color: "var(--pf-dim)" }}>
+                <Languages className="h-3 w-3" />
+                {t("Language")}
+              </label>
+              <div
+                className="grid grid-cols-3 rounded p-0.5 border"
+                style={{ backgroundColor: "var(--pf-bg)", borderColor: "var(--pf-line)" }}
+              >
+                {LANG_OPTIONS.map(({ id, label }) => {
+                  const active = currentLang === id;
+                  return (
+                    <button
+                      key={id}
+                      onClick={() => onUpdateConfig({ lang: id })}
+                      className="flex items-center justify-center rounded py-1 text-xs font-medium transition-colors cursor-pointer"
+                      style={{
+                        backgroundColor: active ? "var(--pf-accent)" : "transparent",
+                        color: active ? "var(--pf-ink)" : "var(--pf-dim)",
+                      }}
+                      title={t(label)}
+                    >
+                      {t(label)}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Theme Mode */}
             <div className="mb-3">
               <label className="block text-[11px] font-medium mb-1.5" style={{ color: "var(--pf-dim)" }}>
-                Color Mode
+                {t("Color Mode")}
               </label>
               <div
                 className="grid grid-cols-3 rounded p-0.5 border"
                 style={{ backgroundColor: "var(--pf-bg)", borderColor: "var(--pf-line)" }}
               >
                 {[
-                  { id: "", label: "System", Icon: Monitor },
-                  { id: "dark", label: "Dark", Icon: Moon },
-                  { id: "light", label: "Light", Icon: Sun },
+                  { id: "", label: t("System"), Icon: Monitor },
+                  { id: "dark", label: t("Dark"), Icon: Moon },
+                  { id: "light", label: t("Light"), Icon: Sun },
                 ].map(({ id, label, Icon }) => {
                   const active = currentMode === id;
                   return (
@@ -218,7 +262,7 @@ export const ActivityRail: React.FC<ActivityRailProps> = ({
             {/* Palette */}
             <div className="mb-3">
               <label className="block text-[11px] font-medium mb-1.5" style={{ color: "var(--pf-dim)" }}>
-                Studio Palette
+                {t("Studio Palette")}
               </label>
               <div className="grid grid-cols-2 gap-1.5">
                 {themeState.palettes.map((p) => {
@@ -238,7 +282,7 @@ export const ActivityRail: React.FC<ActivityRailProps> = ({
                         className="h-2.5 w-2.5 rounded-full shrink-0"
                         style={{ backgroundColor: PALETTE_SWATCH[p.id] || "#ceac7c" }}
                       />
-                      {p.label}
+                      {tl(p.label)}
                     </button>
                   );
                 })}
@@ -249,7 +293,7 @@ export const ActivityRail: React.FC<ActivityRailProps> = ({
             <div className="space-y-2.5 border-t pt-2.5" style={{ borderColor: "var(--pf-line)" }}>
               <div className="flex items-center justify-between">
                 <span className="text-xs" style={{ color: "var(--pf-dim)" }}>
-                  Keep backups (0 = all)
+                  {t("Keep backups (0 = all)")}
                 </span>
                 <input
                   type="number"
@@ -269,7 +313,7 @@ export const ActivityRail: React.FC<ActivityRailProps> = ({
               </div>
               <label className="flex items-center justify-between cursor-pointer">
                 <span className="text-xs" style={{ color: "var(--pf-dim)" }}>
-                  Hide blank player slots
+                  {t("Hide blank player slots")}
                 </span>
                 <input
                   type="checkbox"

@@ -2,6 +2,7 @@ import React from "react";
 import { Undo2, Redo2, Save, Loader2, X, FolderOpen, Command } from "lucide-react";
 import type { AppState } from "../types";
 import { BrandMark } from "./BrandMark";
+import { useI18n } from "../i18n";
 
 interface HeaderProps {
   state: AppState;
@@ -24,6 +25,7 @@ export const Header: React.FC<HeaderProps> = ({
   onSave,
   onOpenCommandPalette,
 }) => {
+  const { t } = useI18n();
   return (
     <header
       className="flex h-10 shrink-0 items-center justify-between border-b px-3 gap-3"
@@ -51,7 +53,7 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={onOpenImport}
               className="flex items-center gap-1.5 rounded px-1.5 py-0.5 transition-colors hover:bg-[var(--pf-hover)] cursor-pointer min-w-0"
               style={{ color: "var(--pf-dim)" }}
-              title={`Switch database (${state.source})`}
+              title={t("Switch database ({path})", { path: state.source })}
             >
               <span className="font-medium shrink-0">{state.short_label}</span>
               <span style={{ color: "var(--pf-hint)" }}>/</span>
@@ -63,8 +65,8 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={onUnload}
               className="flex h-5 w-5 items-center justify-center rounded transition-colors hover:bg-[var(--pf-hover)] cursor-pointer"
               style={{ color: "var(--pf-hint)" }}
-              title="Unload database"
-              aria-label="Unload database"
+              title={t("Unload database")}
+              aria-label={t("Unload database")}
             >
               <X className="h-3 w-3" />
             </button>
@@ -78,7 +80,7 @@ export const Header: React.FC<HeaderProps> = ({
               style={{ color: "var(--pf-dim)" }}
             >
               <FolderOpen className="h-3 w-3" style={{ color: "var(--pf-accent)" }} />
-              <span>Open Database…</span>
+              <span>{t("Open Database…")}</span>
             </button>
           </div>
         )}
@@ -98,7 +100,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }}
               >
                 <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: "var(--pf-accent)" }} />
-                {state.dirty_count} unsaved edit{state.dirty_count === 1 ? "" : "s"}
+                {t("{n} unsaved edit(s)", { n: state.dirty_count })}
               </span>
             )}
 
@@ -110,7 +112,7 @@ export const Header: React.FC<HeaderProps> = ({
                 borderColor: "var(--pf-line)",
                 color: "var(--pf-dim)",
               }}
-              title="Command Palette (Ctrl+K)"
+              title={t("Command Palette (Ctrl+K)")}
             >
               <Command className="h-3 w-3" />
               <kbd className="font-mono text-[10px]" style={{ color: "var(--pf-hint)" }}>
@@ -127,8 +129,12 @@ export const Header: React.FC<HeaderProps> = ({
                 disabled={!state.can_undo}
                 className="flex h-6 w-6 items-center justify-center transition-colors disabled:opacity-35 hover:bg-[var(--pf-hover)] cursor-pointer disabled:cursor-default"
                 style={{ color: "var(--pf-fg)" }}
-                title={state.can_undo ? `Undo: ${state.undo_desc} (Ctrl+Z)` : "Nothing to undo"}
-                aria-label="Undo"
+                title={
+                  state.can_undo
+                    ? t("Undo: {desc} (Ctrl+Z)", { desc: state.undo_desc })
+                    : t("Nothing to undo")
+                }
+                aria-label={t("Undo")}
               >
                 <Undo2 className="h-3 w-3" />
               </button>
@@ -138,8 +144,12 @@ export const Header: React.FC<HeaderProps> = ({
                 disabled={!state.can_redo}
                 className="flex h-6 w-6 items-center justify-center transition-colors disabled:opacity-35 hover:bg-[var(--pf-hover)] cursor-pointer disabled:cursor-default"
                 style={{ color: "var(--pf-fg)" }}
-                title={state.can_redo ? `Redo: ${state.redo_desc} (Ctrl+Y)` : "Nothing to redo"}
-                aria-label="Redo"
+                title={
+                  state.can_redo
+                    ? t("Redo: {desc} (Ctrl+Y)", { desc: state.redo_desc })
+                    : t("Nothing to redo")
+                }
+                aria-label={t("Redo")}
               >
                 <Redo2 className="h-3 w-3" />
               </button>
@@ -153,10 +163,10 @@ export const Header: React.FC<HeaderProps> = ({
                 backgroundColor: state.dirty_count > 0 ? "var(--pf-accent)" : "var(--pf-panel2)",
                 color: state.dirty_count > 0 ? "var(--pf-ink)" : "var(--pf-dim)",
               }}
-              title="Save changes to game (Ctrl+S)"
+              title={t("Save changes to game (Ctrl+S)")}
             >
               {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
-              <span>Save</span>
+              <span>{t("Save")}</span>
             </button>
           </>
         )}

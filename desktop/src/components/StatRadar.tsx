@@ -1,5 +1,6 @@
 import React from "react";
 import type { RadarPoint } from "../types";
+import { useI18n } from "../i18n";
 
 interface StatRadarProps {
   points: RadarPoint[];
@@ -18,6 +19,7 @@ export const StatRadar: React.FC<StatRadarProps> = ({
   primaryLabel,
   size = 188,
 }) => {
+  const { t } = useI18n();
   if (!points || points.length !== 6) return null;
 
   const cx = size / 2;
@@ -61,7 +63,7 @@ export const StatRadar: React.FC<StatRadarProps> = ({
         height={size}
         viewBox={`0 0 ${size} ${size}`}
         className="overflow-visible select-none"
-        aria-label="6-axis player attribute radar"
+        aria-label={t("6-axis player attribute radar")}
       >
         {[40, 60, 80, 99].map((ring) => (
           <polygon

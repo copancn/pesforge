@@ -2,6 +2,7 @@ import React, { useRef } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Search, X, ArrowUpDown, ArrowUp, ArrowDown, CheckSquare, Square } from "lucide-react";
 import type { PlayerListItem } from "../types";
+import { useI18n } from "../i18n";
 
 interface RosterPaneProps {
   items: PlayerListItem[];
@@ -58,6 +59,7 @@ export const RosterPane: React.FC<RosterPaneProps> = ({
   onToggleCheck,
   onCheckAllFiltered,
 }) => {
+  const { t } = useI18n();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const rowVirtualizer = useVirtualizer({
@@ -105,7 +107,7 @@ export const RosterPane: React.FC<RosterPaneProps> = ({
             type="text"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search… (Ctrl+F)"
+            placeholder={t("Search… (Ctrl+F)")}
             className="w-full bg-transparent text-xs outline-none placeholder:text-[var(--pf-hint)]"
             style={{ color: "var(--pf-fg)" }}
           />
@@ -114,7 +116,7 @@ export const RosterPane: React.FC<RosterPaneProps> = ({
               onClick={() => onSearchChange("")}
               className="rounded p-0.5 hover:brightness-125 cursor-pointer"
               style={{ color: "var(--pf-dim)" }}
-              aria-label="Clear search"
+              aria-label={t("Clear search")}
             >
               <X className="h-3 w-3" />
             </button>
@@ -130,13 +132,13 @@ export const RosterPane: React.FC<RosterPaneProps> = ({
             borderColor: posGroup !== "ALL" ? "var(--pf-accent)" : "var(--pf-line_strong)",
             color: posGroup !== "ALL" ? "var(--pf-accent_text)" : "var(--pf-fg)",
           }}
-          aria-label="Filter position"
+          aria-label={t("Filter position")}
         >
-          <option value="ALL">Pos: All</option>
-          <option value="GK">GK</option>
-          <option value="DEF">DEF</option>
-          <option value="MID">MID</option>
-          <option value="FWD">FWD</option>
+          <option value="ALL">{t("Pos: All")}</option>
+          <option value="GK">{t("GK")}</option>
+          <option value="DEF">{t("DEF")}</option>
+          <option value="MID">{t("MID")}</option>
+          <option value="FWD">{t("FWD")}</option>
         </select>
 
         <button
@@ -147,9 +149,9 @@ export const RosterPane: React.FC<RosterPaneProps> = ({
             borderColor: editedOnly ? "var(--pf-accent)" : "var(--pf-line_strong)",
             color: editedOnly ? "var(--pf-accent_text)" : "var(--pf-dim)",
           }}
-          title="Show only players with unsaved edits"
+          title={t("Show only players with unsaved edits")}
         >
-          Edited
+          {t("Edited")}
         </button>
       </div>
 
@@ -165,8 +167,8 @@ export const RosterPane: React.FC<RosterPaneProps> = ({
         <button
           onClick={() => onCheckAllFiltered(checkedCount === 0)}
           className="w-6 flex items-center justify-center cursor-pointer hover:brightness-125 shrink-0"
-          title={checkedCount > 0 ? "Clear ticked players" : "Tick all filtered players"}
-          aria-label="Toggle select filtered"
+          title={checkedCount > 0 ? t("Clear ticked players") : t("Tick all filtered players")}
+          aria-label={t("Toggle select filtered")}
         >
           {checkedCount > 0 ? (
             <CheckSquare className="h-3 w-3" style={{ color: "var(--pf-accent)" }} />
@@ -179,28 +181,28 @@ export const RosterPane: React.FC<RosterPaneProps> = ({
           onClick={() => onSortChange("id")}
           className="w-16 flex items-center gap-1 pl-1 cursor-pointer hover:text-[var(--pf-fg)] shrink-0"
         >
-          ID <SortIcon col="id" />
+          {t("ID")} <SortIcon col="id" />
         </button>
 
         <button
           onClick={() => onSortChange("name")}
           className="flex-1 flex items-center gap-1 text-left cursor-pointer hover:text-[var(--pf-fg)] min-w-0"
         >
-          NAME <SortIcon col="name" />
+          {t("NAME")} <SortIcon col="name" />
         </button>
 
         <button
           onClick={() => onSortChange("pos")}
           className="w-11 flex items-center justify-center gap-0.5 cursor-pointer hover:text-[var(--pf-fg)] shrink-0"
         >
-          POS <SortIcon col="pos" />
+          {t("POS")} <SortIcon col="pos" />
         </button>
 
         <button
           onClick={() => onSortChange("ovr")}
           className="w-11 flex items-center justify-end gap-0.5 pr-1 cursor-pointer hover:text-[var(--pf-fg)] shrink-0"
         >
-          OVR <SortIcon col="ovr" />
+          {t("OVR")} <SortIcon col="ovr" />
         </button>
       </div>
 
@@ -208,7 +210,7 @@ export const RosterPane: React.FC<RosterPaneProps> = ({
       <div ref={scrollRef} className="flex-1 overflow-y-auto relative">
         {items.length === 0 ? (
           <div className="p-6 text-center text-xs" style={{ color: "var(--pf-hint)" }}>
-            No players match this filter.
+            {t("No players match this filter.")}
           </div>
         ) : (
           <div
@@ -237,7 +239,7 @@ export const RosterPane: React.FC<RosterPaneProps> = ({
                     borderBottom: "1px solid var(--pf-line_soft)",
                   }}
                   className="flex items-center px-2 cursor-pointer transition-colors hover:bg-[var(--pf-hover)]"
-                  title={`${row.name || "(Unnamed)"} · ${row.club || "Free Agent"}`}
+                  title={`${row.name || t("(Unnamed)")} · ${row.club || t("Free Agent")}`}
                 >
                   {/* Checkbox */}
                   <div
@@ -282,13 +284,13 @@ export const RosterPane: React.FC<RosterPaneProps> = ({
                       className="text-xs font-medium truncate"
                       style={{ color: row.name ? "var(--pf-fg)" : "var(--pf-hint)" }}
                     >
-                      {row.name || "(Unnamed slot)"}
+                      {row.name || t("(Unnamed slot)")}
                     </span>
                     {row.edited && (
                       <span
                         className="h-1.5 w-1.5 rounded-full shrink-0"
                         style={{ backgroundColor: "var(--pf-accent)" }}
-                        title="Has unsaved edits"
+                        title={t("Has unsaved edits")}
                       />
                     )}
                   </div>
@@ -326,12 +328,12 @@ export const RosterPane: React.FC<RosterPaneProps> = ({
       >
         <span>
           {filtered === total
-            ? `${total.toLocaleString()} players`
+            ? t("{n} players", { n: total.toLocaleString() })
             : `${filtered.toLocaleString()} / ${total.toLocaleString()}`}
         </span>
         {checkedCount > 0 && (
           <span className="font-semibold" style={{ color: "var(--pf-accent_text)" }}>
-            {checkedCount} ticked
+            {t("{n} ticked", { n: checkedCount })}
           </span>
         )}
       </div>

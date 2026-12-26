@@ -3,6 +3,7 @@ import { X, Search } from "lucide-react";
 import { api } from "../api";
 import type { PlayerDetail, PlayerListItem } from "../types";
 import { StatRadar } from "./StatRadar";
+import { useI18n } from "../i18n";
 
 interface CompareModalProps {
   open: boolean;
@@ -11,6 +12,7 @@ interface CompareModalProps {
 }
 
 export const CompareModal: React.FC<CompareModalProps> = ({ open, initialIndex, onClose }) => {
+  const { t, tl } = useI18n();
   const [idxA, setIdxA] = useState<number | null>(initialIndex);
   const [idxB, setIdxB] = useState<number | null>(null);
   const [queryA, setQueryA] = useState("");
@@ -121,7 +123,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({ open, initialIndex, 
           style={{ borderColor: "var(--pf-line)" }}
         >
           <h2 className="text-sm font-bold" style={{ color: "var(--pf-fg)" }}>
-            Compare Players
+            {t("Compare Players")}
           </h2>
           <button
             onClick={onClose}
@@ -138,8 +140,8 @@ export const CompareModal: React.FC<CompareModalProps> = ({ open, initialIndex, 
           style={{ borderColor: "var(--pf-line)" }}
         >
           {[
-            { label: "Player A", query: queryA, setQuery: setQueryA, hits: hitsA, pick: setIdxA, color: "var(--pf-accent)" },
-            { label: "Player B", query: queryB, setQuery: setQueryB, hits: hitsB, pick: setIdxB, color: "var(--pf-magenta)" },
+            { label: t("Player A"), query: queryA, setQuery: setQueryA, hits: hitsA, pick: setIdxA, color: "var(--pf-accent)" },
+            { label: t("Player B"), query: queryB, setQuery: setQueryB, hits: hitsB, pick: setIdxB, color: "var(--pf-magenta)" },
           ].map((side) => (
             <div key={side.label} className="relative">
               <div
@@ -151,7 +153,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({ open, initialIndex, 
                   type="text"
                   value={side.query}
                   onChange={(e) => side.setQuery(e.target.value)}
-                  placeholder={`Switch ${side.label}…`}
+                  placeholder={t("Switch {label}…", { label: side.label })}
                   className="w-full bg-transparent text-xs outline-none"
                   style={{ color: "var(--pf-fg)" }}
                 />
@@ -189,13 +191,17 @@ export const CompareModal: React.FC<CompareModalProps> = ({ open, initialIndex, 
             <div className="flex flex-col md:flex-row items-center justify-between gap-6">
               <div className="text-center md:text-left">
                 <div className="text-xs font-bold uppercase" style={{ color: "var(--pf-accent)" }}>
-                  Player A · OVR {pair.a.ovr}
+                  {t("Player A · OVR {ovr}", { ovr: pair.a.ovr })}
                 </div>
                 <div className="text-lg font-extrabold" style={{ color: "var(--pf-fg)" }}>
                   {pair.a.name}
                 </div>
                 <div className="text-xs" style={{ color: "var(--pf-dim)" }}>
-                  {pair.a.position_name} · {pair.a.club || "Free Agent"} · {pair.a.age} yrs
+                  {t("{pos} · {club} · {age} yrs", {
+                    pos: pair.a.position_name,
+                    club: pair.a.club || t("Free Agent"),
+                    age: pair.a.age,
+                  })}
                 </div>
               </div>
 
@@ -209,13 +215,17 @@ export const CompareModal: React.FC<CompareModalProps> = ({ open, initialIndex, 
 
               <div className="text-center md:text-right">
                 <div className="text-xs font-bold uppercase" style={{ color: "var(--pf-magenta)" }}>
-                  Player B · OVR {pair.b.ovr}
+                  {t("Player B · OVR {ovr}", { ovr: pair.b.ovr })}
                 </div>
                 <div className="text-lg font-extrabold" style={{ color: "var(--pf-fg)" }}>
                   {pair.b.name}
                 </div>
                 <div className="text-xs" style={{ color: "var(--pf-dim)" }}>
-                  {pair.b.position_name} · {pair.b.club || "Free Agent"} · {pair.b.age} yrs
+                  {t("{pos} · {club} · {age} yrs", {
+                    pos: pair.b.position_name,
+                    club: pair.b.club || t("Free Agent"),
+                    age: pair.b.age,
+                  })}
                 </div>
               </div>
             </div>
@@ -232,7 +242,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({ open, initialIndex, 
                     style={{ backgroundColor: "var(--pf-bg)", borderColor: "var(--pf-line_soft)" }}
                   >
                     <span className="truncate flex-1" style={{ color: "var(--pf-dim)" }}>
-                      {lbl}
+                      {tl(lbl)}
                     </span>
                     <div className="flex items-center gap-3 tabular-nums font-bold">
                       <span style={{ color: va >= vb ? "var(--pf-accent_text)" : "var(--pf-fg)" }}>

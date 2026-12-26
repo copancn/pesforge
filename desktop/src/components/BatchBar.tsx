@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Layers, X } from "lucide-react";
 import type { BulkFieldInfo } from "../types";
+import { useI18n } from "../i18n";
 
 interface BatchBarProps {
   checkedCount: number;
@@ -15,6 +16,7 @@ export const BatchBar: React.FC<BatchBarProps> = ({
   onApply,
   onClear,
 }) => {
+  const { t, tl } = useI18n();
   const [selectedField, setSelectedField] = useState(fields[0]?.label || "Speed");
   const [op, setOp] = useState<"set" | "add" | "sub">("add");
   const [amount, setAmount] = useState(1);
@@ -46,7 +48,7 @@ export const BatchBar: React.FC<BatchBarProps> = ({
           }}
         >
           <Layers className="h-3.5 w-3.5" />
-          {checkedCount} selected
+          {t("{n} selected", { n: checkedCount })}
         </span>
 
         <select
@@ -58,11 +60,11 @@ export const BatchBar: React.FC<BatchBarProps> = ({
             borderColor: "var(--pf-line_strong)",
             color: "var(--pf-fg)",
           }}
-          aria-label="Bulk edit field"
+          aria-label={t("Bulk edit field")}
         >
           {fields.map((f) => (
             <option key={f.label} value={f.label}>
-              {f.label} ({f.min}–{f.max})
+              {tl(f.label)} ({f.min}–{f.max})
             </option>
           ))}
         </select>
@@ -76,11 +78,11 @@ export const BatchBar: React.FC<BatchBarProps> = ({
             borderColor: "var(--pf-line_strong)",
             color: "var(--pf-fg)",
           }}
-          aria-label="Bulk operation"
+          aria-label={t("Bulk operation")}
         >
-          <option value="set">Set to</option>
-          <option value="add">Add (+)</option>
-          <option value="sub">Subtract (−)</option>
+          <option value="set">{t("Set to")}</option>
+          <option value="add">{t("Add (+)")}</option>
+          <option value="sub">{t("Subtract (−)")}</option>
         </select>
 
         <input
@@ -95,7 +97,7 @@ export const BatchBar: React.FC<BatchBarProps> = ({
             borderColor: "var(--pf-line_strong)",
             color: "var(--pf-fg)",
           }}
-          aria-label="Bulk amount"
+          aria-label={t("Bulk amount")}
         />
 
         <button
@@ -106,7 +108,7 @@ export const BatchBar: React.FC<BatchBarProps> = ({
             color: "var(--pf-ink)",
           }}
         >
-          Apply to {checkedCount}
+          {t("Apply to {n}", { n: checkedCount })}
         </button>
       </div>
 
@@ -120,7 +122,7 @@ export const BatchBar: React.FC<BatchBarProps> = ({
         }}
       >
         <X className="h-3.5 w-3.5" />
-        Clear selection
+        {t("Clear selection")}
       </button>
     </div>
   );

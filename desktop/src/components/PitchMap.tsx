@@ -1,4 +1,5 @@
 import React from "react";
+import { useI18n } from "../i18n";
 
 interface PitchMapProps {
   registered: string;
@@ -32,6 +33,7 @@ const POS_COORDS: Record<string, [number, number]> = {
 };
 
 export const PitchMap: React.FC<PitchMapProps> = ({ registered, playable = {} }) => {
+  const { t } = useI18n();
   const regPos = POS_COORDS[registered] ?? [50, 50];
 
   return (
@@ -41,7 +43,7 @@ export const PitchMap: React.FC<PitchMapProps> = ({ registered, playable = {} })
         backgroundColor: "color-mix(in srgb, var(--pf-green) 8%, var(--pf-panel2))",
         borderColor: "var(--pf-line)",
       }}
-      title={`Registered: ${registered}`}
+      title={t("Registered: {pos}", { pos: registered })}
     >
       <svg width={132} height={84} viewBox="0 0 100 64" className="block">
         {/* Pitch markings */}
@@ -76,7 +78,9 @@ export const PitchMap: React.FC<PitchMapProps> = ({ registered, playable = {} })
               fill={level === 2 ? "var(--pf-green)" : "var(--pf-dim)"}
               opacity={level === 2 ? 0.85 : 0.45}
             >
-              <title>{`${pos}: ${level === 2 ? "Natural" : "Can play"}`}</title>
+              <title>
+                {t("{pos}: {level}", { pos, level: level === 2 ? t("Natural") : t("Can play") })}
+              </title>
             </circle>
           );
         })}

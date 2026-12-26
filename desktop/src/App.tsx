@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { api } from "./api";
 import type {
@@ -18,6 +18,7 @@ import { StatusFooter } from "./components/StatusFooter";
 import { CommandPalette } from "./components/CommandPalette";
 import { CompareModal } from "./components/CompareModal";
 import { BackupsModal } from "./components/BackupsModal";
+import { I18nProvider, makeI18n, resolveLang } from "./i18n";
 
 const EMPTY_STATE: AppState = {
   loaded: false,
@@ -83,9 +84,13 @@ export const App: React.FC = () => {
   const [confirmCloseOpen, setConfirmCloseOpen] = useState(false);
   const [confirmUnloadOpen, setConfirmUnloadOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [statusMessage, setStatusMessage] = useState(
-    "No database loaded — drop a CPK, option file, or game folder to begin"
-  );
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+
+  const lang = resolveLang(themeState?.config.lang);
+  const i18n = useMemo(() => makeI18n(lang), [lang]);
+  const i18nRef = useRef(i18n);
+  i18nRef.current = i18n;
+  const t = i18n.t;
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const stateRef = useRef(state);
@@ -100,6 +105,10 @@ export const App: React.FC = () => {
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  }, [lang]);
 
   // Load config & apply tokens
   useEffect(() => {
@@ -147,7 +156,9 @@ export const App: React.FC = () => {
     setPosGroup("ALL");
     setEditedOnly(false);
     setImportModalOpen(false);
-    setStatusMessage(`${res.state.vintage_label} · ${res.state.source_name} · ${res.note}`);
+    setStatusMessage(
+      `${res.state.vintage_label} · ${res.state.source_name} · ${i18nRef.current.tn(res.note)}`
+    );
     const first = res.first_index;
     setSelectedIndex(first);
     if (first !== null) {
@@ -177,7 +188,9 @@ export const App: React.FC = () => {
       .startupDb()
       .then((dbPath) => {
         if (dbPath) {
-          loadDatabase(dbPath).catch((err) => setStatusMessage(`Failed to open ${dbPath}: ${err}`));
+          loadDatabase(dbPath).catch((err) =>
+            setStatusMessage(i18nRef.current.t("Failed to open {path}: {err}", { path: dbPath, err }))
+          );
         }
       })
       .catch(() => {});
@@ -206,7 +219,7 @@ export const App: React.FC = () => {
       const p = await api.getPlayer(index);
       setPlayer(p);
     } catch (e) {
-      setStatusMessage(`Could not load player: ${e}`);
+      setStatusMessage(i18nRef.current.t("Could not load player: {err}", { err: String(e) }));
     }
   }, []);
 
@@ -221,7 +234,7 @@ export const App: React.FC = () => {
           refreshRoster().catch(() => {});
         }
       } catch (e) {
-        setStatusMessage(`Edit failed: ${e}`);
+        setStatusMessage(i18nRef.current.t("Edit failed: {err}", { err: String(e) }));
       }
     },
     [refreshRoster]
@@ -244,7 +257,7 @@ export const App: React.FC = () => {
     setPlayer(res.player);
     setState(res.state);
     refreshRoster().catch(() => {});
-    setStatusMessage(`Reverted pending edits for ${res.player.name}`);
+    setStatusMessage(i18nRef.current.t("Reverted pending edits for {name}", { name: res.player.name }));
   }, [refreshRoster]);
 
   const handleUndo = useCallback(async () => {
@@ -256,7 +269,9 @@ export const App: React.FC = () => {
         setSelectedIndex(res.player.index);
       }
       refreshRoster().catch(() => {});
-      setStatusMessage(`Undone: ${res.desc || "edit"}`);
+      setStatusMessage(
+        i18nRef.current.t("Undone: {desc}", { desc: res.desc || i18nRef.current.t("edit") })
+      );
     }
   }, [refreshRoster]);
 
@@ -269,7 +284,9 @@ export const App: React.FC = () => {
         setSelectedIndex(res.player.index);
       }
       refreshRoster().catch(() => {});
-      setStatusMessage(`Redone: ${res.desc || "edit"}`);
+      setStatusMessage(
+        i18nRef.current.t("Redone: {desc}", { desc: res.desc || i18nRef.current.t("edit") })
+      );
     }
   }, [refreshRoster]);
 
@@ -279,20 +296,25 @@ export const App: React.FC = () => {
     try {
       const res = await api.save();
       setState(res.state);
+      const tr = i18nRef.current;
       if (!res.ok) {
-        setStatusMessage(`Save failed: ${res.failed.join("; ")}`);
+        setStatusMessage(tr.t("Save failed: {errs}", { errs: res.failed.join("; ") }));
       } else {
         await refreshRoster();
         if (selectedRef.current !== null) {
           setPlayer(await api.getPlayer(selectedRef.current));
         }
-        const warn = res.game_running ? " (Game is running — restart game to reload) " : "";
+        const warn = res.game_running ? tr.t(" (Game is running — restart game to reload) ") : "";
         setStatusMessage(
-          `Saved ${res.players_saved} player(s) to ${res.written.join(", ")} · verified on disk${warn}`
+          tr.t("Saved {n} player(s) to {files} · verified on disk{warn}", {
+            n: res.players_saved ?? 0,
+            files: res.written.join(", "),
+            warn,
+          })
         );
       }
     } catch (e) {
-      setStatusMessage(`Save error: ${e}`);
+      setStatusMessage(i18nRef.current.t("Save error: {err}", { err: String(e) }));
     } finally {
       setSaving(false);
     }
@@ -304,7 +326,7 @@ export const App: React.FC = () => {
     setPlayer(res.player);
     if (res.player) setSelectedIndex(res.player.index);
     await refreshRoster();
-    setStatusMessage("Reverted all unsaved edits from disk");
+    setStatusMessage(i18nRef.current.t("Reverted all unsaved edits from disk"));
   }, [refreshRoster]);
 
   const handleUnload = useCallback(
@@ -319,7 +341,7 @@ export const App: React.FC = () => {
       setPlayer(null);
       setSelectedIndex(null);
       setConfirmUnloadOpen(false);
-      setStatusMessage("Database unloaded");
+      setStatusMessage(i18nRef.current.t("Database unloaded"));
     },
     []
   );
@@ -387,8 +409,15 @@ export const App: React.FC = () => {
     setState(res.state);
     if (res.player) setPlayer(res.player);
     await refreshRoster();
+    const tr = i18nRef.current;
+    const opLabel = tr.t({ set: "Set", add: "Add", sub: "Subtract" }[op] || op);
     setStatusMessage(
-      `Bulk ${op} ${field} (${amount}) applied across ${res.changed_players} player(s)`
+      tr.t("Bulk {op} {field} ({amount}) applied across {n} player(s)", {
+        op: opLabel,
+        field: tr.tl(field),
+        amount,
+        n: res.changed_players,
+      })
     );
   };
 
@@ -399,6 +428,7 @@ export const App: React.FC = () => {
   };
 
   return (
+    <I18nProvider value={i18n}>
     <div
       className="flex flex-col h-screen w-screen overflow-hidden"
       style={{ backgroundColor: "var(--pf-bg)", color: "var(--pf-fg)" }}
@@ -479,7 +509,9 @@ export const App: React.FC = () => {
 
       <StatusFooter
         state={state}
-        statusMessage={statusMessage}
+        statusMessage={
+          statusMessage ?? t("No database loaded — drop a CPK, option file, or game folder to begin")
+        }
         saving={saving}
         onRevertAll={handleRevertAll}
       />
@@ -532,10 +564,10 @@ export const App: React.FC = () => {
             style={{ backgroundColor: "var(--pf-panel)", borderColor: "var(--pf-line_strong)" }}
           >
             <h3 className="text-base font-bold" style={{ color: "var(--pf-fg)" }}>
-              Discard {state.dirty_count} unsaved edit{state.dirty_count === 1 ? "" : "s"}?
+              {t("Discard {n} unsaved edit(s)?", { n: state.dirty_count })}
             </h3>
             <p className="text-xs" style={{ color: "var(--pf-dim)" }}>
-              Your pending edits are only in memory until you click Save to Game.
+              {t("Your pending edits are only in memory until you click Save to Game.")}
             </p>
             <div className="flex justify-end gap-2">
               <button
@@ -547,14 +579,14 @@ export const App: React.FC = () => {
                   color: "var(--pf-fg)",
                 }}
               >
-                Keep Editing
+                {t("Keep Editing")}
               </button>
               <button
                 onClick={() => api.forceClose()}
                 className="rounded-lg px-3.5 py-1.5 text-xs font-bold cursor-pointer"
                 style={{ backgroundColor: "var(--pf-warn)", color: "#fff" }}
               >
-                Discard & Close
+                {t("Discard & Close")}
               </button>
             </div>
           </div>
@@ -569,10 +601,10 @@ export const App: React.FC = () => {
             style={{ backgroundColor: "var(--pf-panel)", borderColor: "var(--pf-line_strong)" }}
           >
             <h3 className="text-base font-bold" style={{ color: "var(--pf-fg)" }}>
-              Discard {state.dirty_count} unsaved edit{state.dirty_count === 1 ? "" : "s"} and unload?
+              {t("Discard {n} unsaved edit(s) and unload?", { n: state.dirty_count })}
             </h3>
             <p className="text-xs" style={{ color: "var(--pf-dim)" }}>
-              Unloading drops pending edits that have not been saved to the database.
+              {t("Unloading drops pending edits that have not been saved to the database.")}
             </p>
             <div className="flex justify-end gap-2">
               <button
@@ -584,19 +616,20 @@ export const App: React.FC = () => {
                   color: "var(--pf-fg)",
                 }}
               >
-                Keep Editing
+                {t("Keep Editing")}
               </button>
               <button
                 onClick={() => handleUnload(true)}
                 className="rounded-lg px-3.5 py-1.5 text-xs font-bold cursor-pointer"
                 style={{ backgroundColor: "var(--pf-warn)", color: "#fff" }}
               >
-                Discard & Unload
+                {t("Discard & Unload")}
               </button>
             </div>
           </div>
         </div>
       )}
     </div>
+    </I18nProvider>
   );
 };

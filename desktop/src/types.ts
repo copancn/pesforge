@@ -9,6 +9,7 @@ export interface AppConfig {
   max_backups: number;
   theme: string;
   mode: string;
+  lang: string;
   window: string;
   hide_blank_slots: boolean;
   recent_databases: RecentDb[];

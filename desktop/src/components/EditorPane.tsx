@@ -3,6 +3,7 @@ import { RotateCcw, Search, Check, ChevronDown, PanelRightClose, PanelRightOpen 
 import type { AbilityField, BioField, ChoiceItem, PlayerDetail } from "../types";
 import { PitchMap } from "./PitchMap";
 import { StatRadar } from "./StatRadar";
+import { useI18n } from "../i18n";
 
 interface EditorPaneProps {
   player: PlayerDetail | null;
@@ -30,6 +31,7 @@ const AbilityRow: React.FC<{
   onChange: (val: number) => void;
   onRevert: () => void;
 }> = ({ field, onChange, onRevert }) => {
+  const { t, tl } = useI18n();
   const [draft, setDraft] = useState(String(field.value));
   const [focused, setFocused] = useState(false);
 
@@ -65,8 +67,13 @@ const AbilityRow: React.FC<{
       style={{ borderColor: "var(--pf-line_soft)" }}
       title={
         field.edited && field.original !== null
-          ? `${field.label} · was ${field.original} (${field.min}–${field.max})`
-          : `${field.label} (${field.min}–${field.max})`
+          ? t("{label} · was {original} ({min}–{max})", {
+              label: tl(field.label),
+              original: field.original,
+              min: field.min,
+              max: field.max,
+            })
+          : t("{label} ({min}–{max})", { label: tl(field.label), min: field.min, max: field.max })
       }
     >
       {/* Label */}
@@ -74,7 +81,7 @@ const AbilityRow: React.FC<{
         className="w-[140px] shrink-0 text-xs truncate"
         style={{ color: field.edited ? "var(--pf-fg)" : "var(--pf-dim)" }}
       >
-        {field.label}
+        {tl(field.label)}
       </span>
 
       {/* Proportional Background Fill Bar */}
@@ -105,8 +112,8 @@ const AbilityRow: React.FC<{
               onClick={onRevert}
               className="hidden group-hover:flex items-center justify-center rounded hover:brightness-125 cursor-pointer"
               style={{ color: "var(--pf-accent_text)" }}
-              title={`Revert to ${field.original}`}
-              aria-label={`Revert ${field.label}`}
+              title={t("Revert to {original}", { original: field.original })}
+              aria-label={t("Revert {label}", { label: tl(field.label) })}
             >
               <RotateCcw className="h-3 w-3" />
             </button>
@@ -153,7 +160,7 @@ const AbilityRow: React.FC<{
           borderColor: field.edited ? "var(--pf-accent)" : "var(--pf-line_strong)",
           color: TIER_FG[field.tier] || "var(--pf-fg)",
         }}
-        aria-label={field.label}
+        aria-label={tl(field.label)}
       />
     </div>
   );
@@ -165,6 +172,7 @@ const SearchableCountrySelect: React.FC<{
   edited: boolean;
   onChange: (val: number) => void;
 }> = ({ choices, value, edited, onChange }) => {
+  const { t, tl } = useI18n();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const boxRef = useRef<HTMLDivElement>(null);
@@ -178,18 +186,21 @@ const SearchableCountrySelect: React.FC<{
     return () => document.removeEventListener("mousedown", onDoc);
   }, [open]);
 
-  const currentLabel = useMemo(
-    () => choices.find((c) => c.value === value)?.label || `#${value}`,
-    [choices, value]
-  );
+  const currentLabel = useMemo(() => {
+    const hit = choices.find((c) => c.value === value);
+    return hit ? tl(hit.label) : `#${value}`;
+  }, [choices, value, tl]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return choices.slice(0, 120);
     return choices.filter(
-      (c) => c.label.toLowerCase().includes(q) || String(c.value) === q
+      (c) =>
+        c.label.toLowerCase().includes(q) ||
+        tl(c.label).toLowerCase().includes(q) ||
+        String(c.value) === q
     );
-  }, [choices, query]);
+  }, [choices, query, tl]);
 
   return (
     <div className="relative flex-1 min-w-0" ref={boxRef}>
@@ -225,7 +236,7 @@ const SearchableCountrySelect: React.FC<{
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter country…"
+              placeholder={t("Filter country…")}
               className="w-full bg-transparent text-xs outline-none"
               style={{ color: "var(--pf-fg)" }}
             />
@@ -245,7 +256,7 @@ const SearchableCountrySelect: React.FC<{
                   fontWeight: c.value === value ? 700 : 400,
                 }}
               >
-                <span className="truncate">{c.label}</span>
+                <span className="truncate">{tl(c.label)}</span>
                 <span className="text-[10px] font-mono tabular-nums ml-2" style={{ color: "var(--pf-hint)" }}>
                   {c.value}
                 </span>
@@ -263,6 +274,7 @@ const BioRow: React.FC<{
   onChange: (val: number) => void;
   onRevert: () => void;
 }> = ({ field, onChange, onRevert }) => {
+  const { t, tl } = useI18n();
   const [draft, setDraft] = useState(String(field.value));
   const [focused, setFocused] = useState(false);
 
@@ -288,18 +300,22 @@ const BioRow: React.FC<{
         backgroundColor: "var(--pf-panel)",
         borderColor: field.edited ? "var(--pf-accent)" : "var(--pf-line)",
       }}
-      title={field.edited && field.original !== null ? `was ${field.original}` : field.label}
+      title={
+        field.edited && field.original !== null
+          ? t("was {original}", { original: field.original })
+          : tl(field.label)
+      }
     >
       <div className="flex items-center gap-1.5 min-w-0">
         <span className="text-xs truncate" style={{ color: "var(--pf-dim)" }}>
-          {field.label}
+          {tl(field.label)}
         </span>
         {field.edited && (
           <button
             onClick={onRevert}
             className="opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
             style={{ color: "var(--pf-accent_text)" }}
-            title="Revert field"
+            title={t("Revert field")}
           >
             <RotateCcw className="h-3 w-3" />
           </button>
@@ -326,7 +342,7 @@ const BioRow: React.FC<{
         >
           {field.choices.map((ch) => (
             <option key={ch.value} value={ch.value}>
-              {ch.label}
+              {tl(ch.label)}
             </option>
           ))}
         </select>
@@ -369,6 +385,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   onRevertField,
   onRevertPlayer,
 }) => {
+  const { t, tl } = useI18n();
   const [skillQuery, setSkillQuery] = useState("");
   const [activeSkillsOnly, setActiveSkillsOnly] = useState(false);
   const [activeTab, setActiveTab] = useState<"abilities" | "bio" | "skills">("abilities");
@@ -383,7 +400,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
           color: "var(--pf-hint)",
         }}
       >
-        Select a player from the roster to inspect and edit.
+        {t("Select a player from the roster to inspect and edit.")}
       </div>
     );
   }
@@ -395,7 +412,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   const filterChip = (label: string, active: boolean) => {
     if (activeSkillsOnly && !active) return false;
     const q = skillQuery.trim().toLowerCase();
-    return !q || label.toLowerCase().includes(q);
+    return !q || label.toLowerCase().includes(q) || tl(label).toLowerCase().includes(q);
   };
 
   const utf8Len = (s: string) => new TextEncoder().encode(s).length;
@@ -404,13 +421,18 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   const pendingEdits: { key: string; label: string; from: string; to: string }[] = [];
   for (const s of player.name_slots) {
     if (s.edited) {
-      pendingEdits.push({ key: s.key, label: s.label, from: s.original || '""', to: s.value || '""' });
+      pendingEdits.push({
+        key: s.key,
+        label: tl(s.label),
+        from: s.original || '""',
+        to: s.value || '""',
+      });
     }
   }
   if (player.position_edited && player.original_position_name) {
     pendingEdits.push({
       key: "Position",
-      label: "Position",
+      label: tl("Position"),
       from: player.original_position_name,
       to: player.position_name,
     });
@@ -420,7 +442,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
       if (f.edited && f.original !== null) {
         pendingEdits.push({
           key: f.label,
-          label: f.label,
+          label: tl(f.label),
           from: String(f.original),
           to: String(f.value),
         });
@@ -431,7 +453,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
     if (b.edited && b.original !== null) {
       pendingEdits.push({
         key: b.key,
-        label: b.label,
+        label: tl(b.label),
         from: String(b.original),
         to: String(b.value),
       });
@@ -441,9 +463,9 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
     if (s.edited) {
       pendingEdits.push({
         key: s.key,
-        label: s.label,
-        from: s.active ? "Off" : "On",
-        to: s.active ? "On" : "Off",
+        label: tl(s.label),
+        from: s.active ? t("Off") : t("On"),
+        to: s.active ? t("On") : t("Off"),
       });
     }
   }
@@ -465,7 +487,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
               className="font-display text-base font-bold tracking-tight truncate"
               style={{ color: "var(--pf-fg)" }}
             >
-              {player.name || "(Unnamed slot)"}
+              {player.name || t("(Unnamed slot)")}
             </h2>
 
             <span className="text-[11px] font-mono tabular-nums" style={{ color: "var(--pf-hint)" }}>
@@ -481,11 +503,11 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
                 borderColor: player.position_edited ? "var(--pf-accent)" : "var(--pf-line_strong)",
                 color: "var(--pf-fg)",
               }}
-              aria-label="Registered position"
+              aria-label={t("Registered position")}
               title={
                 player.original_position_name
-                  ? `Position · was ${player.original_position_name}`
-                  : "Registered position"
+                  ? t("Position · was {name}", { name: player.original_position_name })
+                  : t("Registered position")
               }
             >
               {!player.position_names.some((p) => p.value === player.position) && (
@@ -493,7 +515,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
               )}
               {player.position_names.map((pos) => (
                 <option key={pos.value} value={pos.value}>
-                  Pos: {pos.label}
+                  {t("Pos: {label}", { label: pos.label })}
                 </option>
               ))}
             </select>
@@ -506,8 +528,10 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
                 color: TIER_FG[player.ovr_tier],
               }}
             >
-              OVR: {player.ovr}
-              {player.original_ovr !== null ? ` (was ${player.original_ovr})` : ""}
+              {t("OVR: {ovr}", { ovr: player.ovr })}
+              {player.original_ovr !== null
+                ? t(" (was {ovr})", { ovr: player.original_ovr })
+                : ""}
             </span>
 
             {player.dirty_count > 0 && (
@@ -521,7 +545,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
                 }}
               >
                 <RotateCcw className="h-3 w-3" />
-                Revert {player.dirty_count}
+                {t("Revert {n}", { n: player.dirty_count })}
               </button>
             )}
           </div>
@@ -529,9 +553,9 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
           {/* Right: Tabs + Dock Toggle */}
           <div className="flex items-center gap-1 shrink-0">
             {[
-              { id: "abilities", label: "Stats" },
-              { id: "bio", label: "Bio" },
-              { id: "skills", label: `Skills (${totalActiveSkills})` },
+              { id: "abilities", label: t("Stats") },
+              { id: "bio", label: t("Bio") },
+              { id: "skills", label: t("Skills ({n})", { n: totalActiveSkills }) },
             ].map((tab) => {
               const active = activeTab === tab.id;
               return (
@@ -556,8 +580,8 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
                 borderColor: "var(--pf-line)",
                 color: "var(--pf-dim)",
               }}
-              title={dockOpen ? "Hide Analytics Dock" : "Show Analytics Dock"}
-              aria-label="Toggle Analytics Dock"
+              title={dockOpen ? t("Hide Analytics Dock") : t("Show Analytics Dock")}
+              aria-label={t("Toggle Analytics Dock")}
             >
               {dockOpen ? <PanelRightClose className="h-3.5 w-3.5" /> : <PanelRightOpen className="h-3.5 w-3.5" />}
             </button>
@@ -576,7 +600,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
                   return (
                     <div key={slot.key} className="flex items-center gap-2">
                       <span className="text-[11px] font-medium shrink-0 w-20 truncate" style={{ color: "var(--pf-dim)" }}>
-                        {slot.label}
+                        {tl(slot.label)}
                       </span>
                       <div className="relative flex-1 flex items-center min-w-0">
                         <input
@@ -593,14 +617,18 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
                                 : "var(--pf-line_strong)",
                             color: "var(--pf-fg)",
                           }}
-                          title={slot.edited ? `was "${slot.original}"` : slot.label}
+                          title={
+                            slot.edited
+                              ? t("was {original}", { original: `"${slot.original}"` })
+                              : tl(slot.label)
+                          }
                         />
                         {slot.edited && (
                           <button
                             onClick={() => onRevertField(slot.key)}
                             className="absolute right-1.5 p-0.5 rounded hover:brightness-125 cursor-pointer"
                             style={{ color: "var(--pf-accent_text)" }}
-                            title={`Revert to "${slot.original}"`}
+                            title={t("Revert to {original}", { original: `"${slot.original}"` })}
                           >
                             <RotateCcw className="h-3 w-3" />
                           </button>
@@ -629,13 +657,13 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
                         className="text-[10px] font-bold uppercase tracking-widest"
                         style={{ color: "var(--pf-dim)" }}
                       >
-                        {grp.name}
+                        {tl(grp.name)}
                       </span>
                       <span
                         className="text-[10px] font-mono font-bold tabular-nums"
                         style={{ color: TIER_FG[grp.avg_tier] }}
                       >
-                        AVG {grp.avg}
+                        {t("AVG {v}", { v: grp.avg })}
                       </span>
                     </div>
                     <div>
@@ -657,7 +685,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
           {activeTab === "bio" && (
             <div className="space-y-3">
               <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--pf-dim)" }}>
-                Physical, Form & Playing Profile
+                {t("Physical, Form & Playing Profile")}
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
                 {player.bio.map((b) => (
@@ -677,7 +705,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--pf-dim)" }}>
-                    Skills & Playing Styles
+                    {t("Skills & Playing Styles")}
                   </span>
                   <span
                     className="rounded border px-2 py-0.5 text-[11px] font-mono font-bold tabular-nums"
@@ -687,7 +715,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
                       color: "var(--pf-fg)",
                     }}
                   >
-                    {totalActiveSkills} active
+                    {t("{n} active", { n: totalActiveSkills })}
                   </span>
                 </div>
 
@@ -701,7 +729,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
                       color: activeSkillsOnly ? "var(--pf-ink)" : "var(--pf-dim)",
                     }}
                   >
-                    Active only
+                    {t("Active only")}
                   </button>
                   <div
                     className="flex items-center gap-1.5 rounded border px-2.5 py-1"
@@ -712,7 +740,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
                       type="text"
                       value={skillQuery}
                       onChange={(e) => setSkillQuery(e.target.value)}
-                      placeholder="Filter skills…"
+                      placeholder={t("Filter skills…")}
                       className="w-36 bg-transparent text-xs outline-none"
                       style={{ color: "var(--pf-fg)" }}
                     />
@@ -723,7 +751,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
               {player.com_styles.length > 0 && (
                 <div>
                   <div className="text-[11px] font-semibold mb-2" style={{ color: "var(--pf-dim)" }}>
-                    COM Playing Styles
+                    {t("COM Playing Styles")}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {player.com_styles
@@ -745,7 +773,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
                           }}
                         >
                           {chip.active && <Check className="h-3 w-3 stroke-[3]" />}
-                          {chip.label}
+                          {tl(chip.label)}
                         </button>
                       ))}
                   </div>
@@ -754,7 +782,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
 
               <div>
                 <div className="text-[11px] font-semibold mb-2" style={{ color: "var(--pf-dim)" }}>
-                  Player Skills
+                  {t("Player Skills")}
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {player.skills
@@ -776,7 +804,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
                         }}
                       >
                         {chip.active && <Check className="h-3 w-3 stroke-[3]" />}
-                        {chip.label}
+                        {tl(chip.label)}
                       </button>
                     ))}
                 </div>
@@ -812,22 +840,22 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
 
             <div className="w-full grid grid-cols-2 gap-1.5 text-[11px]">
               <div className="rounded border px-2 py-1" style={{ backgroundColor: "var(--pf-bg)", borderColor: "var(--pf-line)" }}>
-                <div className="text-[10px]" style={{ color: "var(--pf-hint)" }}>Club</div>
+                <div className="text-[10px]" style={{ color: "var(--pf-hint)" }}>{t("Club")}</div>
                 <div className="truncate font-medium" style={{ color: "var(--pf-fg)" }}>
-                  {player.club || "Free Agent"}
+                  {player.club || t("Free Agent")}
                 </div>
               </div>
               <div className="rounded border px-2 py-1" style={{ backgroundColor: "var(--pf-bg)", borderColor: "var(--pf-line)" }}>
-                <div className="text-[10px]" style={{ color: "var(--pf-hint)" }}>Nation</div>
+                <div className="text-[10px]" style={{ color: "var(--pf-hint)" }}>{t("Nation")}</div>
                 <div className="truncate font-medium" style={{ color: "var(--pf-fg)" }}>
-                  {player.nationality_name}
+                  {tl(player.nationality_name)}
                 </div>
               </div>
               <div className="rounded border px-2 py-1 font-mono tabular-nums" style={{ backgroundColor: "var(--pf-bg)", borderColor: "var(--pf-line)", color: "var(--pf-dim)" }}>
                 {player.height} cm · {player.weight} kg
               </div>
               <div className="rounded border px-2 py-1 font-mono tabular-nums" style={{ backgroundColor: "var(--pf-bg)", borderColor: "var(--pf-line)", color: "var(--pf-dim)" }}>
-                {player.age} yrs · {player.foot}
+                {t("{age} yrs · {foot}", { age: player.age, foot: tl(player.foot) })}
               </div>
             </div>
           </div>
@@ -839,13 +867,13 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
                 className="text-[10px] font-bold uppercase tracking-widest"
                 style={{ color: pendingEdits.length > 0 ? "var(--pf-accent_text)" : "var(--pf-hint)" }}
               >
-                Pending Edits ({pendingEdits.length})
+                {t("Pending Edits ({n})", { n: pendingEdits.length })}
               </span>
             </div>
 
             {pendingEdits.length === 0 ? (
               <div className="text-[11px]" style={{ color: "var(--pf-hint)" }}>
-                No pending edits for this player.
+                {t("No pending edits for this player.")}
               </div>
             ) : (
               <div className="space-y-1">
@@ -867,7 +895,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
                         onClick={() => onRevertField(ed.key)}
                         className="opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                         style={{ color: "var(--pf-dim)" }}
-                        title={`Revert ${ed.label}`}
+                        title={t("Revert {label}", { label: ed.label })}
                       >
                         <RotateCcw className="h-3 w-3" />
                       </button>

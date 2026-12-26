@@ -45,6 +45,7 @@ DEFAULTS = {
     "max_backups": 50,
     "theme": "amber",
     "mode": "",
+    "lang": "auto",
     "window": "",
     "hide_blank_slots": True,
     "recent_databases": [],

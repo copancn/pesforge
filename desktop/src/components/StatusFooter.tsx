@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { AlertTriangle, RotateCcw, X } from "lucide-react";
 import type { AppState } from "../types";
+import { useI18n } from "../i18n";
 
 interface StatusFooterProps {
   state: AppState;
@@ -15,6 +16,7 @@ export const StatusFooter: React.FC<StatusFooterProps> = ({
   saving,
   onRevertAll,
 }) => {
+  const { t } = useI18n();
   const [bannerDismissed, setBannerDismissed] = useState(false);
 
   return (
@@ -32,15 +34,18 @@ export const StatusFooter: React.FC<StatusFooterProps> = ({
           <div className="flex items-center gap-2 min-w-0">
             <AlertTriangle className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--pf-warn)" }} />
             <span className="truncate">
-              <strong>In-game EDIT00000000 detected:</strong> the game layers Edit-mode saves over
-              the CPK on boot ({state.edit_saves[0]}). Move it aside to see CPK edits in-game.
+              <strong>{t("In-game EDIT00000000 detected:")}</strong>{" "}
+              {t(
+                "the game layers Edit-mode saves over the CPK on boot ({path}). Move it aside to see CPK edits in-game.",
+                { path: state.edit_saves[0] }
+              )}
             </span>
           </div>
           <button
             onClick={() => setBannerDismissed(true)}
             className="rounded p-0.5 hover:brightness-125 cursor-pointer shrink-0"
             style={{ color: "var(--pf-dim)" }}
-            aria-label="Dismiss warning"
+            aria-label={t("Dismiss warning")}
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -62,10 +67,10 @@ export const StatusFooter: React.FC<StatusFooterProps> = ({
               disabled={saving}
               className="flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium disabled:opacity-40 cursor-pointer hover:bg-[var(--pf-hover)]"
               style={{ color: "var(--pf-accent_text)" }}
-              title="Revert all unsaved edits"
+              title={t("Revert all unsaved edits")}
             >
               <RotateCcw className="h-3 w-3" />
-              Revert All ({state.dirty_count})
+              {t("Revert All ({n})", { n: state.dirty_count })}
             </button>
           )}
         </div>
@@ -76,9 +81,9 @@ export const StatusFooter: React.FC<StatusFooterProps> = ({
 
         <div className="flex items-center gap-2 font-mono text-[10px] shrink-0" style={{ color: "var(--pf-hint)" }}>
           {state.loaded && state.dirty_count > 0 ? (
-            <span style={{ color: "var(--pf-accent_text)" }}>Ctrl+S to save</span>
+            <span style={{ color: "var(--pf-accent_text)" }}>{t("Ctrl+S to save")}</span>
           ) : (
-            <span>Ready</span>
+            <span>{t("Ready")}</span>
           )}
         </div>
       </footer>

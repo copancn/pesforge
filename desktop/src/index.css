@@ -38,9 +38,12 @@
   --pf-pos_def: #60a5fa;
   --pf-pos_mid: #4ade80;
   --pf-pos_fwd: #f87171;
-  --pf-font-sans: "Plus Jakarta Sans Variable", system-ui, -apple-system, sans-serif;
-  --pf-font-display: "Space Grotesk Variable", "Plus Jakarta Sans Variable", system-ui, sans-serif;
-  --pf-font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+  --pf-font-sans: "Plus Jakarta Sans Variable", "Microsoft YaHei UI", "Microsoft YaHei",
+    "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+  --pf-font-display: "Space Grotesk Variable", "Plus Jakarta Sans Variable", "Microsoft YaHei UI",
+    "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --pf-font-mono: "JetBrains Mono Variable", "Cascadia Mono", "Microsoft YaHei UI", "PingFang SC",
+    ui-monospace, SFMono-Regular, monospace;
 }
 
 * {

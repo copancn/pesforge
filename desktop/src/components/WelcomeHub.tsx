@@ -15,6 +15,7 @@ import {
 import { api } from "../api";
 import type { DiscoverResult, ProbeResult } from "../types";
 import { BrandMark } from "./BrandMark";
+import { useI18n } from "../i18n";
 
 interface WelcomeHubProps {
   modal?: boolean;
@@ -29,6 +30,7 @@ export const WelcomeHub: React.FC<WelcomeHubProps> = ({
   onClose,
   onLoaded,
 }) => {
+  const { t } = useI18n();
   const [discover, setDiscover] = useState<DiscoverResult | null>(null);
   const [probe, setProbe] = useState<ProbeResult | null>(null);
   const [probing, setProbing] = useState(false);
@@ -91,17 +93,17 @@ export const WelcomeHub: React.FC<WelcomeHubProps> = ({
 
   async function pickFile() {
     const selected = await openDialog({
-      title: "Select a PES database CPK or option file",
+      title: t("Select a PES database CPK or option file"),
       defaultPath: discover?.start_folder,
       multiple: false,
       directory: false,
       filters: [
         {
-          name: "PES Databases",
+          name: t("PES Databases"),
           extensions: ["cpk"],
         },
         {
-          name: "All Files",
+          name: t("All Files"),
           extensions: ["*"],
         },
       ],
@@ -113,7 +115,7 @@ export const WelcomeHub: React.FC<WelcomeHubProps> = ({
 
   async function pickFolder() {
     const selected = await openDialog({
-      title: "Select a PES game install, Data/, or download/ folder",
+      title: t("Select a PES game install, Data/, or download/ folder"),
       defaultPath: discover?.start_folder,
       multiple: false,
       directory: true,
@@ -150,7 +152,7 @@ export const WelcomeHub: React.FC<WelcomeHubProps> = ({
             <div className="flex items-center gap-2.5">
               <h1 className="font-display text-xl font-bold tracking-tight" style={{ color: "var(--pf-fg)" }}>
                 {modal ? (
-                  "Open or Switch Database"
+                  t("Open or Switch Database")
                 ) : (
                   <>
                     PES<span style={{ color: "var(--pf-accent_text)" }}>FORGE</span>{" "}
@@ -166,12 +168,13 @@ export const WelcomeHub: React.FC<WelcomeHubProps> = ({
                   color: "var(--pf-accent_text)",
                 }}
               >
-                5 PES Eras
+                {t("5 PES Eras")}
               </span>
             </div>
             <p className="mt-1 text-xs" style={{ color: "var(--pf-dim)" }}>
-              Reads SP Football Life / PES 2021, PES 2019, PES 2015 CPKs and classic PES 5 / PES 6
-              option files directly from their bytes.
+              {t(
+                "Reads SP Football Life / PES 2021, PES 2019, PES 2015 CPKs and classic PES 5 / PES 6 option files directly from their bytes."
+              )}
             </p>
           </div>
         </div>
@@ -180,7 +183,7 @@ export const WelcomeHub: React.FC<WelcomeHubProps> = ({
             onClick={onClose}
             className="rounded-lg border p-1.5 cursor-pointer hover:brightness-125"
             style={{ borderColor: "var(--pf-line)", color: "var(--pf-dim)" }}
-            aria-label="Close"
+            aria-label={t("Close")}
           >
             <X className="h-4 w-4" />
           </button>
@@ -202,10 +205,10 @@ export const WelcomeHub: React.FC<WelcomeHubProps> = ({
           style={{ color: dragActive ? "var(--pf-accent)" : "var(--pf-dim)" }}
         />
         <div className="text-sm font-medium" style={{ color: "var(--pf-fg)" }}>
-          Drop a CPK, a PES 5 / PES 6 option file, or a game folder anywhere here
+          {t("Drop a CPK, a PES 5 / PES 6 option file, or a game folder anywhere here")}
         </div>
         <div className="text-xs mt-1 mb-3.5" style={{ color: "var(--pf-hint)" }}>
-          Pointing at an install root automatically resolves Data/ or download/ tables
+          {t("Pointing at an install root automatically resolves Data/ or download/ tables")}
         </div>
         <div className="flex items-center justify-center gap-2.5">
           <button
@@ -218,7 +221,7 @@ export const WelcomeHub: React.FC<WelcomeHubProps> = ({
             }}
           >
             <FileArchive className="h-3.5 w-3.5" style={{ color: "var(--pf-accent)" }} />
-            Choose File…
+            {t("Choose File…")}
           </button>
           <button
             onClick={pickFolder}
@@ -230,7 +233,7 @@ export const WelcomeHub: React.FC<WelcomeHubProps> = ({
             }}
           >
             <FolderOpen className="h-3.5 w-3.5" style={{ color: "var(--pf-accent)" }} />
-            Choose Game Folder…
+            {t("Choose Game Folder…")}
           </button>
         </div>
       </div>
@@ -247,7 +250,7 @@ export const WelcomeHub: React.FC<WelcomeHubProps> = ({
           {probing ? (
             <div className="flex items-center gap-2 text-xs" style={{ color: "var(--pf-dim)" }}>
               <Loader2 className="h-4 w-4 animate-spin" style={{ color: "var(--pf-accent)" }} />
-              Inspecting container bytes…
+              {t("Inspecting container bytes…")}
             </div>
           ) : (
             probe && (
@@ -262,13 +265,16 @@ export const WelcomeHub: React.FC<WelcomeHubProps> = ({
                     <span className="text-xs font-semibold truncate" style={{ color: "var(--pf-fg)" }}>
                       {probe.can_load
                         ? `${probe.vintage_label} — ${probe.target_name}`
-                        : "No editable player database found"}
+                        : t("No editable player database found")}
                     </span>
                   </div>
                   <div className="space-y-0.5 pl-6">
                     {probe.details.map((line, i) => (
                       <div key={i} className="text-[11px] font-mono break-all" style={{ color: "var(--pf-dim)" }}>
-                        {line}
+                        {(() => {
+                          const m = line.match(/^(file|detected|contents|folder|found):\s*(.*)$/s);
+                          return m ? `${t(m[1] + ":")} ${m[2]}` : line;
+                        })()}
                       </div>
                     ))}
                   </div>
@@ -284,7 +290,7 @@ export const WelcomeHub: React.FC<WelcomeHubProps> = ({
                     }}
                   >
                     {loadingPath === probe.target && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                    Load {probe.target_name}
+                    {t("Load {name}", { name: probe.target_name })}
                   </button>
                 )}
               </div>
@@ -312,18 +318,18 @@ export const WelcomeHub: React.FC<WelcomeHubProps> = ({
         <div>
           <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider mb-2" style={{ color: "var(--pf-dim)" }}>
             <Sparkles className="h-3.5 w-3.5" style={{ color: "var(--pf-accent)" }} />
-            Detected Installs
+            {t("Detected Installs")}
           </div>
           {!discover ? (
             <div className="text-xs py-2" style={{ color: "var(--pf-hint)" }}>
-              Scanning standard game directories…
+              {t("Scanning standard game directories…")}
             </div>
           ) : discover.installs.length === 0 ? (
             <div
               className="rounded-xl border p-3 text-xs"
               style={{ borderColor: "var(--pf-line)", color: "var(--pf-hint)", backgroundColor: "var(--pf-bg)" }}
             >
-              No local PES installs auto-detected. Drop a file or pick your game folder above.
+              {t("No local PES installs auto-detected. Drop a file or pick your game folder above.")}
             </div>
           ) : (
             <div className="space-y-1.5">
@@ -350,7 +356,7 @@ export const WelcomeHub: React.FC<WelcomeHubProps> = ({
                     <Loader2 className="h-4 w-4 animate-spin shrink-0" style={{ color: "var(--pf-accent)" }} />
                   ) : (
                     <span className="text-[11px] font-semibold shrink-0" style={{ color: "var(--pf-accent_text)" }}>
-                      Open →
+                      {t("Open →")}
                     </span>
                   )}
                 </button>
@@ -362,14 +368,14 @@ export const WelcomeHub: React.FC<WelcomeHubProps> = ({
         <div>
           <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider mb-2" style={{ color: "var(--pf-dim)" }}>
             <Clock className="h-3.5 w-3.5" style={{ color: "var(--pf-accent)" }} />
-            Recent Databases
+            {t("Recent Databases")}
           </div>
           {!discover || discover.recent.length === 0 ? (
             <div
               className="rounded-xl border p-3 text-xs"
               style={{ borderColor: "var(--pf-line)", color: "var(--pf-hint)", backgroundColor: "var(--pf-bg)" }}
             >
-              Databases you open will appear here for one-click access.
+              {t("Databases you open will appear here for one-click access.")}
             </div>
           ) : (
             <div className="space-y-1.5 max-h-44 overflow-y-auto pr-1">
@@ -396,7 +402,7 @@ export const WelcomeHub: React.FC<WelcomeHubProps> = ({
                     <Loader2 className="h-4 w-4 animate-spin shrink-0" style={{ color: "var(--pf-accent)" }} />
                   ) : (
                     <span className="text-[11px] font-semibold shrink-0" style={{ color: "var(--pf-accent_text)" }}>
-                      Load
+                      {t("Load")}
                     </span>
                   )}
                 </button>
@@ -430,7 +436,7 @@ export const WelcomeHub: React.FC<WelcomeHubProps> = ({
                 >
                   {key}
                 </kbd>
-                <span>{label}</span>
+                <span>{t(label)}</span>
               </span>
             ))}
           </div>

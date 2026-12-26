@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Search, User, Zap, X } from "lucide-react";
 import { api } from "../api";
 import type { PlayerListItem } from "../types";
+import { useI18n } from "../i18n";
 
 interface CommandPaletteProps {
   open: boolean;
@@ -25,6 +26,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onSelectPlayer,
   onAction,
 }) => {
+  const { t } = useI18n();
   const [query, setQuery] = useState("");
   const [players, setPlayers] = useState<PlayerListItem[]>([]);
 
@@ -56,7 +58,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   if (!open) return null;
 
   const q = query.trim().toLowerCase();
-  const matchedActions = ACTIONS.filter((a) => !q || a.label.toLowerCase().includes(q));
+  const matchedActions = ACTIONS.filter(
+    (a) => !q || a.label.toLowerCase().includes(q) || t(a.label).toLowerCase().includes(q)
+  );
 
   return (
     <div
@@ -88,7 +92,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 onClose();
               }
             }}
-            placeholder="Jump to any player, club, ID, or action…"
+            placeholder={t("Jump to any player, club, ID, or action…")}
             className="w-full bg-transparent text-sm outline-none"
             style={{ color: "var(--pf-fg)" }}
           />
@@ -105,7 +109,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           {players.length > 0 && (
             <div>
               <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider" style={{ color: "var(--pf-hint)" }}>
-                Players
+                {t("Players")}
               </div>
               {players.map((p) => (
                 <button
@@ -123,7 +127,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                         {p.name}
                       </div>
                       <div className="text-[11px] truncate" style={{ color: "var(--pf-hint)" }}>
-                        {p.club || "Free Agent"} · ID {p.pid}
+                        {p.club || t("Free Agent")} · ID {p.pid}
                       </div>
                     </div>
                   </div>
@@ -139,7 +143,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           {matchedActions.length > 0 && (
             <div>
               <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider" style={{ color: "var(--pf-hint)" }}>
-                Actions
+                {t("Actions")}
               </div>
               {matchedActions.map((act) => (
                 <button
@@ -152,7 +156,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 >
                   <span className="flex items-center gap-2.5 text-xs font-medium" style={{ color: "var(--pf-fg)" }}>
                     <Zap className="h-3.5 w-3.5" style={{ color: "var(--pf-accent)" }} />
-                    {act.label}
+                    {t(act.label)}
                   </span>
                   {act.shortcut && (
                     <kbd
