@@ -288,6 +288,60 @@ def build_mislabeled(root):
     return build_cpk("pes2015", path)
 
 
+# ------------------------------------------------------- PES 2019 league tables
+def competitions_2019():
+    """Three 36-byte Competition.bin rows: two domestic leagues and a read-only cup stage."""
+    def rec(parent, cid, conf, country, flags, code):
+        row = bytearray(36)
+        row[0], row[1], row[2], row[3] = parent, cid, conf, country
+        struct.pack_into("<I", row, 4, flags)
+        enc = code.encode("ascii")[:20]
+        row[8:8 + len(enc)] = enc
+        return bytes(row)
+
+    return b"".join(
+        [
+            rec(0, 9, 2, 2, 0, "ENGLAND_D1_LEAGUE"),
+            rec(0, 10, 2, 5, 0, "ITALY_D1_LEAGUE"),
+            rec(0, 3, 2, 2, 0, "UEFA_EUROPE_LEAGUE"),
+        ]
+    )
+
+
+def competition_entries_2019():
+    """Interleaved 12-byte CompetitionEntry.bin rows: 8-team leagues plus a stage-5 group."""
+    rows, eid = [], 1
+    eng = list(range(100, 108))
+    ita = list(range(108, 116))
+    for k in range(4):
+        rows.append((eng[k], 0, eid, 9, 0, k + 1))
+        eid += 1
+        rows.append((ita[k], 0, eid, 10, 0, k + 1))
+        eid += 1
+    for k in range(4, 8):
+        rows.append((eng[k], 0, eid, 9, 0, k + 1))
+        eid += 1
+        rows.append((ita[k], 0, eid, 10, 0, k + 1))
+        eid += 1
+    for k, tid in enumerate((116, 117, 118, 119)):
+        rows.append((tid, 5, eid, 3, 0, k + 1))
+        eid += 1
+    return b"".join(struct.pack("<IHHBBH", *row) for row in rows)
+
+
+def build_league_cpk(path, seed=7):
+    """A PES 2019 CPK carrying Team + Competition + CompetitionEntry (no Player table)."""
+    files = [
+        ("Team.bin", teams("pes2019", seed), False),
+        ("Competition.bin", pes2019.wesys_payload(competitions_2019()), False),
+        ("CompetitionEntry.bin", pes2019.wesys_payload(competition_entries_2019()), False),
+    ]
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(_cpk(files, encrypt_toc=True))
+    return path
+
+
 # ------------------------------------------------------- PES 5 option file
 def build_option_file(path, seed=7, players_n=48, clubs_n=8):
     """A synthetic PES 5 option file: the real layout and crypto, seeded records inside.

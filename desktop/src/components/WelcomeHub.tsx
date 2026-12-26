@@ -11,6 +11,8 @@ import {
   Loader2,
   Upload,
   X,
+  Trophy,
+  ArrowRight,
 } from "lucide-react";
 import { api } from "../api";
 import type { DiscoverResult, ProbeResult } from "../types";
@@ -22,6 +24,7 @@ interface WelcomeHubProps {
   currentSource?: string;
   onClose?: () => void;
   onLoaded: (path: string) => Promise<void>;
+  onOpenLeagueEditor?: (path: string) => void;
 }
 
 export const WelcomeHub: React.FC<WelcomeHubProps> = ({
@@ -29,6 +32,7 @@ export const WelcomeHub: React.FC<WelcomeHubProps> = ({
   currentSource,
   onClose,
   onLoaded,
+  onOpenLeagueEditor,
 }) => {
   const { t } = useI18n();
   const [discover, setDiscover] = useState<DiscoverResult | null>(null);
@@ -411,6 +415,76 @@ export const WelcomeHub: React.FC<WelcomeHubProps> = ({
           )}
         </div>
       </div>
+
+      {/* PES 2019 League Editor entry card */}
+      {!modal && onOpenLeagueEditor && (() => {
+        const pes2019 = discover?.installs.find((i) => i.vintage === "pes2019");
+        const startPath = pes2019 ? pes2019.game_dir || pes2019.path : "";
+        return (
+          <div
+            className="mt-5 rounded-xl border p-4 flex flex-col sm:flex-row sm:items-center gap-4"
+            style={{
+              backgroundColor: "color-mix(in srgb, var(--pf-accent) 7%, var(--pf-panel2))",
+              borderColor: "color-mix(in srgb, var(--pf-accent) 38%, var(--pf-line_strong))",
+            }}
+          >
+            <div
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border"
+              style={{
+                backgroundColor: "color-mix(in srgb, var(--pf-accent) 16%, var(--pf-bg))",
+                borderColor: "color-mix(in srgb, var(--pf-accent) 34%, transparent)",
+              }}
+            >
+              <Trophy className="h-5 w-5" style={{ color: "var(--pf-accent)" }} />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span
+                  className="font-display text-sm font-bold tracking-tight"
+                  style={{ color: "var(--pf-fg)" }}
+                >
+                  {t("PES 2019 League Editor")}
+                </span>
+                <span
+                  className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest border"
+                  style={{
+                    backgroundColor: "color-mix(in srgb, var(--pf-accent) 14%, transparent)",
+                    borderColor: "color-mix(in srgb, var(--pf-accent) 30%, transparent)",
+                    color: "var(--pf-accent_text)",
+                  }}
+                >
+                  {t("Leagues")}
+                </span>
+              </div>
+              <p className="mt-1 text-[11px] leading-relaxed" style={{ color: "var(--pf-dim)" }}>
+                {t(
+                  "Edit league, cup and continental rosters in PES 2019 — reorder, replace, add or remove teams, with automatic backups before every save."
+                )}
+              </p>
+              <p
+                className="mt-1 text-[10px] font-mono truncate"
+                style={{ color: "var(--pf-hint)" }}
+                title={startPath || undefined}
+              >
+                {pes2019
+                  ? t("Detected install: {path}", { path: startPath })
+                  : t("No PES 2019 install detected — open the editor and pick your game folder.")}
+              </p>
+            </div>
+            <button
+              onClick={() => onOpenLeagueEditor(startPath)}
+              className="shrink-0 flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold cursor-pointer hover:brightness-110"
+              style={{
+                backgroundColor: "var(--pf-accent)",
+                color: "var(--pf-ink)",
+              }}
+            >
+              <span>{t("Open League Editor")}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        );
+      })()}
 
       {!modal && (
         <div

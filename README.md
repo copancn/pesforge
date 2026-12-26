@@ -7,7 +7,7 @@
 **Cross-era Pro Evolution Soccer player & club database editor for Linux & Windows**
 
 [![CI](https://github.com/Binz120/pesforge/actions/workflows/ci.yml/badge.svg)](https://github.com/Binz120/pesforge/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-2.1.0-f0a63f?style=flat-square&labelColor=1a1511)
+![Version](https://img.shields.io/badge/version-2.2.0-f0a63f?style=flat-square&labelColor=1a1511)
 ![Stack](https://img.shields.io/badge/Tauri%202-React%20%2B%20Rust%20%2B%20Python-f0a63f?style=flat-square&labelColor=1a1511)
 ![Python](https://img.shields.io/badge/python-3.10%2B%20(stdlib%20only)-ab937c?style=flat-square&labelColor=1a1511)
 ![Platforms](https://img.shields.io/badge/Windows%20%7C%20Linux%20AppImage%20%C2%B7%20.deb%20%C2%B7%20.rpm%20%C2%B7%20MSI%20%C2%B7%20NSIS-ab937c?style=flat-square&labelColor=1a1511)
@@ -41,6 +41,7 @@ Reads and surgically patches **PES 5**, **PES 6**, **PES 2015**, **PES 2019**, a
 - **Modern Tauri 2 Studio UI:** Virtualized 26,000+ player roster, multi-tier OVR shield, live **6-axis PES Stat Hexagon SVG Radar** with pre-edit ghost overlay, interactive **Pitch Compatibility Map**, and offline bundled typography (*Space Grotesk*, *Plus Jakarta Sans*, *JetBrains Mono*).
 - **Workflow & Batch Power:** `Ctrl+K` Command Palette, full Undo/Redo with keystroke coalescing, side-by-side Player Compare modal, multi-player Batch Edit Bar (set, add delta, scale %, country, foot, skills), and per-field/per-player revert.
 - **Zero-Rebuild Surgical Writes:** Modifies only changed table byte ranges inside multi-gigabyte CPKs, paired with automatic timestamped backups, one-click In-App Restore, and readable change reports.
+- **PES 2019 League Editor:** A dedicated entry on the home screen for editing league and cup rosters (`CompetitionEntry.bin`) across 80+ PES 2019 competitions — reorder clubs, swap or add teams, with read-only tournament groups and the same backup/restore safety net.
 - **4 Contrast-Verified Palettes:** `amber`, `crimson`, `ice`, and `pitch` across **Dark** and **Light** modes (syncing with your desktop color-scheme preference).
 - **Bilingual UI:** English and Simplified Chinese (`跟随系统 / English / 简体中文`), switchable from the Settings panel and persisted in `config.json`.
 - **Scriptable Terminal CLI (`pesforge-cli`):** Search, inspect, edit, export/import CSV/TSV, transfer squads, and manage backups directly from the shell.

@@ -6,12 +6,13 @@ import json
 import sys
 import traceback
 
+from .league import LeagueSession
 from .session import Session
 
 
-def dispatch(session: Session, method: str, params: dict):
+def dispatch(session: Session, league: LeagueSession, method: str, params: dict):
     handlers = {
-        "ping": lambda: {"ok": True, "version": "2.1.0"},
+        "ping": lambda: {"ok": True, "version": "2.2.0"},
         "get_config_and_theme": lambda: session.get_config_and_theme(**params),
         "set_config": lambda: session.set_config(**params),
         "get_state": lambda: session.get_state(),
@@ -36,6 +37,18 @@ def dispatch(session: Session, method: str, params: dict):
         "list_backups": lambda: session.list_backups(),
         "read_change_report": lambda: session.read_change_report(**params),
         "restore_backup": lambda: session.restore_backup(**params),
+        # PES 2019 League Editor (separate from the player database session)
+        "league_discover": lambda: league.discover(),
+        "league_load": lambda: league.load(**params),
+        "league_unload": lambda: league.unload(),
+        "league_move": lambda: league.move(**params),
+        "league_replace": lambda: league.replace(**params),
+        "league_add": lambda: league.add(**params),
+        "league_remove": lambda: league.remove(**params),
+        "league_undo": lambda: league.undo(),
+        "league_redo": lambda: league.redo(),
+        "league_reset": lambda: league.reset(),
+        "league_save": lambda: league.save(),
     }
     fn = handlers.get(method)
     if fn is None:
@@ -45,6 +58,7 @@ def dispatch(session: Session, method: str, params: dict):
 
 def main() -> int:
     session = Session()
+    league = LeagueSession()
     # NDJSON IPC: UTF-8 with bare LF on every OS (Windows text mode would emit CRLF)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", line_buffering=True, newline="\n")
@@ -61,7 +75,7 @@ def main() -> int:
             req_id = req.get("id")
             method = req.get("method", "")
             params = req.get("params") or {}
-            result = dispatch(session, method, params)
+            result = dispatch(session, league, method, params)
             resp = {"jsonrpc": "2.0", "id": req_id, "result": result}
         except KeyError as exc:
             resp = {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": str(exc)}}

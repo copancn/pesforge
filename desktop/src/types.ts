@@ -217,6 +217,89 @@ export interface ChangeReportEntry {
   path: string;
 }
 
+/* ------------------------------------------------------------ PES 2019 League Editor */
+export interface LeagueUiState {
+  loaded: boolean;
+  game_dir: string;
+  source_pack: string;
+  source_pack_path: string;
+  pack_count: number;
+  row_count: number;
+  competition_count: number;
+  team_count: number;
+  dirty_count: number;
+  can_undo: boolean;
+  can_redo: boolean;
+  undo_desc: string;
+  redo_desc: string;
+}
+
+export interface LeagueTeamEntry {
+  index: number;
+  team_id: number;
+  name: string;
+  order: number;
+  entry_id: number;
+  edited: boolean;
+}
+
+export interface LeagueGroup {
+  stage: number;
+  group: number;
+  editable: boolean;
+  teams: LeagueTeamEntry[];
+}
+
+export interface LeagueCompetition {
+  id: number;
+  code: string;
+  parent: number;
+  confederation: number;
+  country: number;
+  flags: number;
+  groups: LeagueGroup[];
+  team_count: number;
+  editable: boolean;
+  edited: boolean;
+}
+
+export interface LeagueTeamInfo {
+  id: number;
+  name: string;
+  short: string;
+}
+
+export interface LeaguePayload {
+  state: LeagueUiState;
+  competitions: LeagueCompetition[];
+  teams: LeagueTeamInfo[];
+}
+
+export interface LeagueSaveResult extends LeaguePayload {
+  ok: boolean;
+  written: string[];
+  failed: string[];
+  nothing_to_save?: boolean;
+  backup_dir?: string;
+  report_path?: string;
+  game_running?: boolean;
+}
+
+export interface LeagueInstall {
+  vintage: string;
+  label: string;
+  short_label: string;
+  path: string;
+  filename: string;
+  game_dir: string;
+  has_leagues?: boolean;
+}
+
+export interface LeagueDiscoverResult {
+  installs: LeagueInstall[];
+  start_folder: string;
+}
+
 export interface SaveResult {
   ok: boolean;
   written: string[];

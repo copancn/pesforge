@@ -7,7 +7,7 @@
 **跨代实况足球球员与俱乐部数据库编辑器 · 支持 Linux 与 Windows**
 
 [![CI](https://github.com/Binz120/pesforge/actions/workflows/ci.yml/badge.svg)](https://github.com/Binz120/pesforge/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-2.1.0-f0a63f?style=flat-square&labelColor=1a1511)
+![Version](https://img.shields.io/badge/version-2.2.0-f0a63f?style=flat-square&labelColor=1a1511)
 ![Stack](https://img.shields.io/badge/Tauri%202-React%20%2B%20Rust%20%2B%20Python-f0a63f?style=flat-square&labelColor=1a1511)
 ![Python](https://img.shields.io/badge/python-3.10%2B%20(stdlib%20only)-ab937c?style=flat-square&labelColor=1a1511)
 ![Platforms](https://img.shields.io/badge/Windows%20%7C%20Linux%20AppImage%20%C2%B7%20.deb%20%C2%B7%20.rpm%20%C2%B7%20MSI%20%C2%B7%20NSIS-ab937c?style=flat-square&labelColor=1a1511)
@@ -41,6 +41,7 @@
 - **现代 Tauri 2 桌面界面：** 虚拟化的 26,000+ 球员列表、带多档配色的 OVR 盾牌、带编辑前残影叠加的实时 **6 轴 PES 属性六边形 SVG 雷达图**、可交互的 **场上位置适配图**，以及内置离线字体（*Space Grotesk*、*Plus Jakarta Sans*、*JetBrains Mono*）。
 - **高效的工作流与批量编辑：** `Ctrl+K` 命令面板、带按键合并的完整撤销/重做、并排球员对比弹窗、多球员批量编辑栏（设为、加减差值、按百分比缩放、国籍、惯用脚、技能），并支持按字段/按球员单独恢复。
 - **零重建精准写入：** 仅修改数 GB 级 CPK 中发生变化的表字节区间，并自动生成带时间戳的备份、内置一键恢复，以及可读的变更报告。
+- **PES 2019 联赛编辑器：** 首页底部新增入口，可编辑 80 多项赛事的联赛 / 杯赛球队名单（`CompetitionEntry.bin`）：调整顺位、替换、添加或移除球队，赛制分组只读展示，同样享有备份与恢复保护。
 - **中文界面：** 界面语言支持 `跟随系统 / English / 简体中文`（位于左下角设置面板），选择结果会持久化保存。
 - **4 套对比度达标的配色主题：** `amber`、`crimson`、`ice`、`pitch`，均支持 **深色** 与 **浅色** 模式（跟随系统配色偏好）。
 - **可脚本化的终端 CLI（`pesforge-cli`）：** 可直接在命令行搜索、查看、编辑、导出/导入 CSV/TSV、转会球队，以及管理备份。
@@ -52,6 +53,11 @@
   <img src="docs/screenshot-welcome.png" width="100%" alt="PESForge 欢迎页" />
 </p>
 </details>
+
+<p align="center">
+  <img src="docs/screenshot-zh-skills.png" width="100%" alt="PESForge 中文界面 —— 球员技能与比赛风格（PES 2019）" />
+</p>
+<p align="center"><sub><b>中文界面</b> —— 球员技能与比赛风格页（PES 2019 · 浅色主题）</sub></p>
 
 ---
 

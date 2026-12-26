@@ -10,6 +10,9 @@ import type {
   SaveResult,
   BackupEntry,
   ChangeReportEntry,
+  LeagueDiscoverResult,
+  LeaguePayload,
+  LeagueSaveResult,
 } from "./types";
 
 export async function rpc<T>(method: string, params: Record<string, unknown> = {}): Promise<T> {
@@ -103,4 +106,43 @@ export const api = {
       "restore_backup",
       { base }
     ),
+
+  // PES 2019 League Editor
+  leagueDiscover: () => rpc<LeagueDiscoverResult>("league_discover"),
+  leagueLoad: (path: string) => rpc<LeaguePayload>("league_load", { path }),
+  leagueUnload: () => rpc<LeaguePayload>("league_unload"),
+  leagueMove: (compId: number, stage: number, group: number, index: number, delta: number) =>
+    rpc<LeaguePayload>("league_move", {
+      comp_id: compId,
+      stage,
+      group,
+      index,
+      delta,
+    }),
+  leagueReplace: (compId: number, stage: number, group: number, index: number, teamId: number) =>
+    rpc<LeaguePayload>("league_replace", {
+      comp_id: compId,
+      stage,
+      group,
+      index,
+      team_id: teamId,
+    }),
+  leagueAdd: (compId: number, stage: number, group: number, teamId: number) =>
+    rpc<LeaguePayload>("league_add", {
+      comp_id: compId,
+      stage,
+      group,
+      team_id: teamId,
+    }),
+  leagueRemove: (compId: number, stage: number, group: number, index: number) =>
+    rpc<LeaguePayload>("league_remove", {
+      comp_id: compId,
+      stage,
+      group,
+      index,
+    }),
+  leagueUndo: () => rpc<LeaguePayload>("league_undo"),
+  leagueRedo: () => rpc<LeaguePayload>("league_redo"),
+  leagueReset: () => rpc<LeaguePayload>("league_reset"),
+  leagueSave: () => rpc<LeagueSaveResult>("league_save"),
 };

@@ -18,6 +18,7 @@ import { StatusFooter } from "./components/StatusFooter";
 import { CommandPalette } from "./components/CommandPalette";
 import { CompareModal } from "./components/CompareModal";
 import { BackupsModal } from "./components/BackupsModal";
+import { LeagueEditor } from "./components/LeagueEditor";
 import { I18nProvider, makeI18n, resolveLang } from "./i18n";
 
 const EMPTY_STATE: AppState = {
@@ -78,6 +79,10 @@ export const App: React.FC = () => {
 
   // Overlays & status
   const [importModalOpen, setImportModalOpen] = useState(false);
+  const [leagueOpen, setLeagueOpen] = useState(false);
+  const [leaguePath, setLeaguePath] = useState("");
+  const leagueOpenRef = useRef(false);
+  leagueOpenRef.current = leagueOpen;
   const [commandOpen, setCommandOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
   const [backupsOpen, setBackupsOpen] = useState(false);
@@ -349,6 +354,7 @@ export const App: React.FC = () => {
   // Global keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (leagueOpenRef.current) return;
       const mod = e.ctrlKey || e.metaKey;
       if (mod && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -459,9 +465,19 @@ export const App: React.FC = () => {
           onUpdateConfig={handleUpdateConfig}
         />
 
-        {!state.loaded ? (
+        {leagueOpen ? (
+          <div className="flex-1 min-w-0 min-h-0 flex overflow-hidden">
+            <LeagueEditor initialPath={leaguePath} onBack={() => setLeagueOpen(false)} />
+          </div>
+        ) : !state.loaded ? (
           <div className="flex-1 overflow-y-auto">
-            <WelcomeHub onLoaded={loadDatabase} />
+            <WelcomeHub
+              onLoaded={loadDatabase}
+              onOpenLeagueEditor={(path) => {
+                setLeaguePath(path);
+                setLeagueOpen(true);
+              }}
+            />
           </div>
         ) : (
           <main className="flex-1 flex flex-col lg:flex-row overflow-hidden min-h-0">
@@ -498,7 +514,7 @@ export const App: React.FC = () => {
         )}
       </div>
 
-      {state.loaded && (
+      {state.loaded && !leagueOpen && (
         <BatchBar
           checkedCount={state.checked_count}
           fields={bulkFields}
@@ -507,14 +523,16 @@ export const App: React.FC = () => {
         />
       )}
 
-      <StatusFooter
-        state={state}
-        statusMessage={
-          statusMessage ?? t("No database loaded — drop a CPK, option file, or game folder to begin")
-        }
-        saving={saving}
-        onRevertAll={handleRevertAll}
-      />
+      {!leagueOpen && (
+        <StatusFooter
+          state={state}
+          statusMessage={
+            statusMessage ?? t("No database loaded — drop a CPK, option file, or game folder to begin")
+          }
+          saving={saving}
+          onRevertAll={handleRevertAll}
+        />
+      )}
 
       {/* Modals */}
       {importModalOpen && (

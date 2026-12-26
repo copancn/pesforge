@@ -1506,6 +1506,111 @@ def test_rpc_26k_performance():
         shutil.rmtree(box, ignore_errors=True)
 
 
+def test_rpc_pes2019_league_editor():
+    """League editor RPC: load, reorder/replace/add/remove, undo/redo, reset, save and reload."""
+    box = tempfile.mkdtemp(prefix="pesforge-rpc-league-")
+    proc, call = _rpc_client(box)
+    try:
+        path = fixtures.build_league_cpk(os.path.join(box, "league.cpk"))
+        res = call("league_load", path=path)
+        st = res["state"]
+        assert st["loaded"] and st["row_count"] == 20 and st["competition_count"] == 3, st
+        by_code = {c["code"]: c for c in res["competitions"]}
+        eng = by_code["ENGLAND_D1_LEAGUE"]
+        assert eng["editable"] and eng["team_count"] == 8, eng
+        assert [t["team_id"] for t in eng["groups"][0]["teams"]] == list(range(100, 108))
+        uel = by_code["UEFA_EUROPE_LEAGUE"]
+        assert not uel["editable"] and uel["groups"][0]["stage"] == 5 and not uel["groups"][0]["editable"]
+
+        # move swaps order values, replace marks the row edited, add appends, remove shrinks
+        res = call("league_move", comp_id=9, stage=0, group=0, index=0, delta=1)
+        eng = next(c for c in res["competitions"] if c["id"] == 9)
+        assert [t["team_id"] for t in eng["groups"][0]["teams"][:2]] == [101, 100]
+        assert res["state"]["dirty_count"] == 2 and res["state"]["can_undo"]
+        res = call("league_undo")
+        assert res["state"]["dirty_count"] == 0 and res["state"]["can_redo"]
+        res = call("league_redo")
+        assert res["state"]["dirty_count"] == 2
+
+        res = call("league_replace", comp_id=9, stage=0, group=0, index=0, team_id=120)
+        eng = next(c for c in res["competitions"] if c["id"] == 9)
+        assert eng["groups"][0]["teams"][0]["team_id"] == 120
+        assert eng["groups"][0]["teams"][0]["edited"] and eng["edited"]
+        res = call("league_add", comp_id=9, stage=0, group=0, team_id=121)
+        eng = next(c for c in res["competitions"] if c["id"] == 9)
+        assert eng["team_count"] == 9 and eng["groups"][0]["teams"][-1]["team_id"] == 121
+        res = call("league_remove", comp_id=9, stage=0, group=0, index=8)
+        assert next(c for c in res["competitions"] if c["id"] == 9)["team_count"] == 8
+
+        # read-only stage, duplicate team and unknown teams are rejected
+        for method, params, needle in (
+            ("league_move", {"comp_id": 3, "stage": 5, "group": 0, "index": 0, "delta": 1}, "read-only"),
+            ("league_add", {"comp_id": 9, "stage": 0, "group": 0, "team_id": 102}, "already"),
+            ("league_replace", {"comp_id": 9, "stage": 0, "group": 0, "index": 0, "team_id": 99999}, "Unknown team"),
+        ):
+            try:
+                call(method, **params)
+            except AssertionError as exc:
+                assert needle in str(exc), (needle, str(exc)[:200])
+            else:
+                raise AssertionError(f"{method} {params} should have failed")
+
+        res = call("league_reset")
+        assert res["state"]["dirty_count"] == 0 and res["state"]["row_count"] == 20
+        eng = next(c for c in res["competitions"] if c["id"] == 9)
+        assert [t["team_id"] for t in eng["groups"][0]["teams"]] == list(range(100, 108))
+
+        # save two edits, verify read-back, backups and persistence across a fresh load
+        call("league_replace", comp_id=9, stage=0, group=0, index=0, team_id=120)
+        call("league_move", comp_id=10, stage=0, group=0, index=0, delta=1)
+        sv = call("league_save")
+        assert sv["ok"] and sv["written"] == ["league.cpk"] and not sv["failed"], sv
+        assert sv["state"]["dirty_count"] == 0
+        assert os.path.isdir(os.path.join(box, "state", "backups", "pes2019"))
+        assert sv.get("report_path") and os.path.isfile(sv["report_path"])
+        call("league_unload")
+        again = call("league_load", path=path)
+        eng = next(c for c in again["competitions"] if c["id"] == 9)
+        ita = next(c for c in again["competitions"] if c["id"] == 10)
+        assert [t["team_id"] for t in eng["groups"][0]["teams"][:2]] == [120, 101]
+        assert [t["team_id"] for t in ita["groups"][0]["teams"][:2]] == [109, 108]
+        assert again["state"]["dirty_count"] == 0
+    finally:
+        proc.stdin.close()
+        proc.wait(timeout=5)
+        shutil.rmtree(box, ignore_errors=True)
+
+
+def test_pes2019_league_editor_on_real_tables():
+    """Real dt10 copy: England D1 resolves to real clubs, a swap persists and restores."""
+    folder = pes2019_install()
+    box = tempfile.mkdtemp(prefix="pesforge-league-real-")
+    proc, call = _rpc_client(box)
+    try:
+        os.makedirs(os.path.join(box, "game", "Data"))
+        target = os.path.join(box, "game", "Data", "dt10_x64.cpk")
+        shutil.copy2(os.path.join(folder, "Data", "dt10_x64.cpk"), target)
+        before = open(target, "rb").read()
+        res = call("league_load", path=os.path.join(box, "game"))
+        assert res["state"]["source_pack"] == "dt10_x64.cpk", res["state"]
+        eng = next(c for c in res["competitions"] if c["code"] == "ENGLAND_D1_LEAGUE")
+        assert eng["team_count"] == 20 and eng["groups"][0]["teams"][0]["name"] == "ARSENAL"
+        call("league_replace", comp_id=9, stage=0, group=0, index=0, team_id=114)
+        sv = call("league_save")
+        assert sv["ok"] and sv["written"] == ["dt10_x64.cpk"], sv
+        back = call("league_reset")
+        eng = next(c for c in back["competitions"] if c["code"] == "ENGLAND_D1_LEAGUE")
+        assert eng["groups"][0]["teams"][0]["name"] == "PSG", eng["groups"][0]["teams"][0]
+        bks = call("list_backups")["backups"]
+        assert bks and bks[0]["table"] == "CompetitionEntry", bks[:1]
+        call("restore_backup", base=bks[0]["base"])
+        assert open(target, "rb").read() == before, "restore did not return the original bytes"
+    finally:
+        proc.stdin.close()
+        proc.wait(timeout=5)
+        shutil.rmtree(box, ignore_errors=True)
+
+
 def main():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
