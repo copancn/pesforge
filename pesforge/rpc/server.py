@@ -45,9 +45,9 @@ def dispatch(session: Session, method: str, params: dict):
 
 def main() -> int:
     session = Session()
-    # Ensure stdout uses UTF-8 line buffering for NDJSON IPC
+    # NDJSON IPC: UTF-8 with bare LF on every OS (Windows text mode would emit CRLF)
     if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
+        sys.stdout.reconfigure(encoding="utf-8", line_buffering=True, newline="\n")
     if hasattr(sys.stdin, "reconfigure"):
         sys.stdin.reconfigure(encoding="utf-8")
 

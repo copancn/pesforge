@@ -4,15 +4,15 @@
 
 # PESForge Studio
 
-**Cross-era Pro Evolution Soccer player & club database editor for Linux**
+**Cross-era Pro Evolution Soccer player & club database editor for Linux & Windows**
 
 [![CI](https://github.com/Binz120/pesforge/actions/workflows/ci.yml/badge.svg)](https://github.com/Binz120/pesforge/actions/workflows/ci.yml)
 ![Version](https://img.shields.io/badge/version-2.0.0-f0a63f?style=flat-square&labelColor=1a1511)
 ![Stack](https://img.shields.io/badge/Tauri%202-React%20%2B%20Rust%20%2B%20Python-f0a63f?style=flat-square&labelColor=1a1511)
 ![Python](https://img.shields.io/badge/python-3.10%2B%20(stdlib%20only)-ab937c?style=flat-square&labelColor=1a1511)
-![Linux](https://img.shields.io/badge/Linux-AppImage%20%7C%20.deb%20%7C%20.rpm-ab937c?style=flat-square&labelColor=1a1511)
+![Platforms](https://img.shields.io/badge/Windows%20%7C%20Linux%20AppImage%20%C2%B7%20.deb%20%C2%B7%20.rpm%20%C2%B7%20MSI%20%C2%B7%20NSIS-ab937c?style=flat-square&labelColor=1a1511)
 
-Reads and surgically patches **PES 5**, **PES 6**, **PES 2015**, **PES 2019**, and **PES 2021 / SP Football Life** databases natively on Linux — no WINE tools, no temporary CPK unpacks, and zero third-party Python dependencies.
+Reads and surgically patches **PES 5**, **PES 6**, **PES 2015**, **PES 2019**, and **PES 2021 / SP Football Life** databases natively on Linux and Windows — no WINE tools, no temporary CPK unpacks, and zero third-party Python dependencies.
 
 </div>
 
@@ -54,18 +54,34 @@ Reads and surgically patches **PES 5**, **PES 6**, **PES 2015**, **PES 2019**, a
 
 ## Quick Start
 
-### Desktop App
+### Windows
+```bat
+bin\pesforge.cmd                         :: Launch Tauri desktop app
+bin\pesforge.cmd --db "E:\Games\SP Football Life 2027"   :: Open a CPK, option file, or install folder
+bin\pesforge.cmd --dev                   :: Vite hot-reload + Tauri dev shell
+bin\pesforge-cli.cmd 2021 --find "Messi" :: Terminal CLI
+bin\check.cmd                            :: Test suite + frontend build
+```
+On Windows the launchers look for `python` on `PATH` (then `py -3`), or use the
+`PESFORGE_PYTHON` environment variable. Settings live in `%APPDATA%\pesforge\config.json`,
+backups in `%LOCALAPPDATA%\pesforge\backups`, and installed games are auto-discovered across
+local drives (`Steam\steamapps\common`, `Program Files (x86)`, `Documents\KONAMI`, …).
+
+### Linux
 ```sh
 ./bin/pesforge                         # Launch Tauri desktop app
 ./bin/pesforge --db /path/to/file.cpk  # Open a CPK, option file, or install folder directly
 ./bin/pesforge --dev                   # Vite hot-reload + Tauri dev shell
 ```
 
-### User-Local Desktop Integration
+### User-Local Integration
 ```sh
-./install.sh
+./install.sh                           # Linux: ~/.local/bin launchers + app menu entry
 ```
-Installs `pesforge` and `pesforge-cli` launchers to `~/.local/bin/` along with desktop icons and app-launcher integration.
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1   # Windows: user PATH + Start Menu shortcut
+```
+The Windows script takes `-Uninstall` to remove the PATH entry and shortcut again.
 
 ### Terminal CLI
 ```sh
@@ -75,6 +91,8 @@ Installs `pesforge` and `pesforge-cli` launchers to `~/.local/bin/` along with d
 ./bin/pesforge2015 --find "Rooney"
 ./bin/pesforge --cli 2021 --find "Ronaldo"
 ```
+The same commands work on Windows with `bin\pesforge-cli.cmd`, `bin\pesforge2015.cmd` and
+`bin\pesforge.cmd --cli …`.
 
 ---
 
@@ -96,12 +114,15 @@ Installs `pesforge` and `pesforge-cli` launchers to `~/.local/bin/` along with d
 **Requirements:**
 - Python `3.10+` (standard library only — zero pip packages required)
 - Node.js `20+` & npm
-- Rust toolchain + Linux WebKitGTK 4.1 (`libwebkit2gtk-4.1-dev` on Debian/Ubuntu, `webkit2gtk-4.1` on Arch, `webkit2gtk4.1-devel` on Fedora)
+- Rust toolchain
+  - Linux: WebKitGTK 4.1 (`libwebkit2gtk-4.1-dev` on Debian/Ubuntu, `webkit2gtk-4.1` on Arch, `webkit2gtk4.1-devel` on Fedora)
+  - Windows: MSVC build tools (`rustup target add x86_64-pc-windows-msvc`) and the WebView2 runtime (preinstalled on Windows 10/11)
 
 ```sh
 cd desktop && npm install
-npx tauri build --no-bundle                 # Builds desktop/src-tauri/target/release/pesforge
-npx tauri build --bundles deb,rpm,appimage  # Cross-distro Linux packages
+npx tauri build --no-bundle                 # Builds the desktop binary into src-tauri/target/release
+npx tauri build --bundles deb,rpm,appimage  # Linux packages
+npx tauri build                             # Windows: uses tauri.windows.conf.json -> MSI + NSIS installer
 ```
 
 ---
@@ -109,7 +130,10 @@ npx tauri build --bundles deb,rpm,appimage  # Cross-distro Linux packages
 ## Verification & Documentation
 
 ```sh
-./bin/check                               # Python codecs, synthetic fixtures, JSON-RPC & Vite build
+./bin/check                               # Linux: Python codecs, synthetic fixtures, JSON-RPC & Vite build
+```
+```bat
+bin\check.cmd                             :: Windows equivalent
 ```
 
 - [Architecture Overview](docs/ARCHITECTURE.md) — module boundaries, JSON-RPC protocol, and write-safety invariants

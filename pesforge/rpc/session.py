@@ -4,12 +4,11 @@ from __future__ import annotations
 
 import json
 import os
-import subprocess
 import time
 
 from pesforge.core import backups as _backups
 from pesforge.core import config as settings
-from pesforge.core import detect, reference, theme
+from pesforge.core import detect, proc as _proc, reference, theme
 from pesforge.formats import EDITABLE, VINTAGE_NAMES, VINTAGES, pes2021
 
 
@@ -965,10 +964,7 @@ class Session:
 
         exes = VINTAGES[self.vintage]["exe"]
         exes = exes if isinstance(exes, tuple) else (exes,)
-        running = any(
-            subprocess.run(["pgrep", "-f", exe], capture_output=True).returncode == 0
-            for exe in exes
-        )
+        running = _proc.game_running(exes)
 
         if failed:
             return {
@@ -1067,7 +1063,11 @@ class Session:
     def read_change_report(self, path: str) -> dict:
         bdir = os.path.abspath(settings.backups_dir())
         target = os.path.abspath(path)
-        if not target.startswith(bdir + os.sep):
+        try:
+            inside = os.path.commonpath([os.path.normcase(bdir), os.path.normcase(target)]) == os.path.normcase(bdir)
+        except ValueError:  # different drives on Windows
+            inside = False
+        if not inside:
             raise ValueError("path outside backups directory")
         with open(target, encoding="utf-8") as f:
             return {"path": target, "content": f.read()}

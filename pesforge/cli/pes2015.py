@@ -72,16 +72,9 @@ def gk(table, i: int) -> str:
 
 
 def game_running() -> bool:
-    for pid in os.listdir("/proc"):
-        if not pid.isdigit():
-            continue
-        try:
-            exe = os.readlink(f"/proc/{pid}/exe")
-        except OSError:
-            continue
-        if "PES2015" in exe:
-            return True
-    return False
+    from pesforge.core import proc
+
+    return proc.game_running(("PES2015.exe", "PES2015"))
 
 
 def rows_of(db, stem: str) -> int:

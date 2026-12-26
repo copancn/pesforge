@@ -37,7 +37,7 @@ def vintage_database(vintage: str) -> str:
 
 def install_of(path: str) -> str:
     folder = os.path.dirname(os.path.abspath(path))
-    return os.path.dirname(folder) if os.path.basename(folder) in ("download", "Data") else folder
+    return os.path.dirname(folder) if os.path.basename(folder).lower() in ("download", "data") else folder
 
 
 def probe_database(path: str) -> tuple[str, str]:
@@ -231,5 +231,8 @@ def discover_installs() -> list[dict[str, str]]:
 def import_start_folder(last: str = "") -> str:
     if last and os.path.isdir(last):
         return last
-    games = os.path.expanduser("~/Games")
-    return games if os.path.isdir(games) else os.path.expanduser("~")
+    for candidate in ("~/Games", "~/Documents"):
+        folder = os.path.expanduser(candidate)
+        if os.path.isdir(folder):
+            return folder
+    return os.path.expanduser("~")

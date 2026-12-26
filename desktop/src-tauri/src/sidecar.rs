@@ -30,33 +30,54 @@ impl PythonSidecar {
     }
 
     async fn spawn(&self) -> Result<RpcProcess, String> {
-        let mut cmd = Command::new("python3");
-        cmd.args(["-u", "-m", "pesforge.rpc"])
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::inherit());
+        let mut last_err = String::new();
+        for (program, extra_args) in python_candidates() {
+            let mut cmd = Command::new(&program);
+            cmd.args(&extra_args)
+                .args(["-u", "-m", "pesforge.rpc"])
+                .stdin(Stdio::piped())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::inherit())
+                // Keep the JSON-RPC pipes UTF-8 even on legacy Windows code pages.
+                .env("PYTHONUTF8", "1");
 
-        if !self.pythonpath.is_empty() {
-            let merged = match std::env::var("PYTHONPATH") {
-                Ok(existing) if !existing.is_empty() => {
-                    format!("{}:{}", self.pythonpath, existing)
+            if !self.pythonpath.is_empty() {
+                // join_paths uses ';' on Windows and ':' everywhere else.
+                let mut parts = vec![PathBuf::from(&self.pythonpath)];
+                if let Ok(existing) = std::env::var("PYTHONPATH") {
+                    parts.extend(std::env::split_paths(&existing));
                 }
-                _ => self.pythonpath.clone(),
+                if let Ok(joined) = std::env::join_paths(parts) {
+                    cmd.env("PYTHONPATH", joined);
+                }
+            }
+
+            #[cfg(windows)]
+            {
+                // Don't flash a console window behind the GUI app (tokio's own method).
+                const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+                cmd.creation_flags(CREATE_NO_WINDOW);
+            }
+
+            let mut child = match cmd.spawn() {
+                Ok(child) => child,
+                Err(err) => {
+                    last_err = format!("{program}: {err}");
+                    continue;
+                }
             };
-            cmd.env("PYTHONPATH", merged);
+            let stdin = child.stdin.take().ok_or("Missing sidecar stdin")?;
+            let stdout = child.stdout.take().ok_or("Missing sidecar stdout")?;
+
+            return Ok(RpcProcess {
+                _child: child,
+                stdin: BufWriter::new(stdin),
+                stdout: BufReader::new(stdout),
+            });
         }
-
-        let mut child = cmd
-            .spawn()
-            .map_err(|e| format!("Failed to start python3 backend: {e}"))?;
-        let stdin = child.stdin.take().ok_or("Missing sidecar stdin")?;
-        let stdout = child.stdout.take().ok_or("Missing sidecar stdout")?;
-
-        Ok(RpcProcess {
-            _child: child,
-            stdin: BufWriter::new(stdin),
-            stdout: BufReader::new(stdout),
-        })
+        Err(format!(
+            "Failed to start Python backend ({last_err}). Install Python 3.10+ or set PESFORGE_PYTHON."
+        ))
     }
 
     pub async fn call(&self, method: &str, params: Value) -> Result<Value, String> {
@@ -112,6 +133,28 @@ impl PythonSidecar {
             return Err(msg.to_string());
         }
         Ok(resp.get("result").cloned().unwrap_or(Value::Null))
+    }
+}
+
+/// Interpreters to try, in order. `PESFORGE_PYTHON` overrides the search when set.
+fn python_candidates() -> Vec<(String, Vec<String>)> {
+    if let Ok(explicit) = std::env::var("PESFORGE_PYTHON") {
+        let trimmed = explicit.trim();
+        if !trimmed.is_empty() {
+            return vec![(trimmed.to_string(), Vec::new())];
+        }
+    }
+    if cfg!(windows) {
+        vec![
+            ("python".to_string(), Vec::new()),
+            ("py".to_string(), vec!["-3".to_string()]),
+            ("python3".to_string(), Vec::new()),
+        ]
+    } else {
+        vec![
+            ("python3".to_string(), Vec::new()),
+            ("python".to_string(), Vec::new()),
+        ]
     }
 }
 

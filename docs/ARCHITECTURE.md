@@ -14,7 +14,7 @@ pesforge/
 ├── core/
 │   ├── backups.py           # Region/whole-file backups, restore, pruning, change reports
 │   ├── bitfields.py         # Byte-slice LSB bit_get / bit_set codec
-│   ├── config.py            # JSON config (~/.config/pesforge/config.json) & recent DBs
+│   ├── config.py            # JSON config (%APPDATA%/pesforge or ~/.config/pesforge) & recent DBs
 │   ├── cpk.py               # CRI CPK streaming seek-based reader & surgical writer
 │   ├── detect.py            # Byte-accurate format & install-root auto-detection
 │   ├── reference.py         # Attribute groups, 6-axis radar groups, tier bands, bio ranges
@@ -30,7 +30,7 @@ pesforge/
 │   ├── pes2019.py           # PES 2019 CPK tables
 │   └── pes2021.py           # PES 2021 / SP Football Life CPK + EDIT00000000 note check
 ├── rpc/
-│   ├── __main__.py          # Entry point: python3 -m pesforge.rpc
+│   ├── __main__.py          # Entry point: python[3] -m pesforge.rpc
 │   ├── server.py            # Newline-delimited JSON-RPC 2.0 server over stdin/stdout
 │   └── session.py           # Persistent EditorSession: undo/redo, filtering, bulk, save
 └── cli/
@@ -50,7 +50,7 @@ desktop/
     ├── tauri.conf.json      # Window defaults, bundle targets, bundled python/pesforge
     └── src/
         ├── main.rs          # Tauri setup, file dialogs, --db / PESFORGE_DB startup arg
-        └── sidecar.rs       # Spawns persistent `python3 -m pesforge.rpc` child process
+        └── sidecar.rs       # Spawns persistent `python[3] -m pesforge.rpc` child process (python3 / py -3 on Windows)
 ```
 
 ## Runtime Data Flow

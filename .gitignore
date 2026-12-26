@@ -15,3 +15,5 @@ desktop/dist/
 desktop/src-tauri/target/
 desktop/src-tauri/gen/
 *.egg-info/
+
+.workbuddy/

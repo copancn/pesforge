@@ -9,6 +9,7 @@ import struct
 from pesforge.core import backups as _backups
 from pesforge.core.bitfields import bit_get, bit_set, decode_utf8_slot, encode_utf8_slot
 from pesforge.core.cpk import LEAD, WesysCpk
+from pesforge.core.paths import windows_install_patterns
 from pesforge.core.wesys import wesys_pack, wesys_unpack
 from pesforge.formats._common import PidIndexMixin, mounted_packs
 
@@ -475,7 +476,7 @@ GAME_DIRS = (
     "~/.local/share/wineprefixes/*/drive_c/Program Files*/Pro Evolution Soccer 2019",
     "~/.steam/steam/steamapps/common/Pro Evolution Soccer 2019",
     "~/.local/share/Steam/steamapps/common/Pro Evolution Soccer 2019",
-)
+) + windows_install_patterns("Pro Evolution Soccer 2019")
 
 
 def is_2019_dir(path: str) -> bool:

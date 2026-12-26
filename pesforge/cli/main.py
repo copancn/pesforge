@@ -5,7 +5,18 @@ from __future__ import annotations
 import sys
 
 
+def _utf8_stdio() -> None:
+    """Avoid UnicodeEncodeError on legacy Windows code pages (cp936/cp1252/...)."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                pass
+
+
 def main(argv: list[str] | None = None) -> int:
+    _utf8_stdio()
     args = list(sys.argv[1:] if argv is None else argv)
     if args and args[0] in ("2015", "pes2015"):
         from . import pes2015

@@ -1,7 +1,8 @@
 """User settings shared by the GUI, RPC daemon, and CLIs.
 
-Stored in ~/.config/pesforge/config.json (override with PESFORGE_CONFIG or legacy SPFL_CONFIG).
-Env overrides: PESFORGE_DIR / SPFL_DIR, PESFORGE_STATE / SPFL_STATE.
+Stored in ~/.config/pesforge/config.json on Linux/macOS and
+%APPDATA%/pesforge/config.json on Windows (override with PESFORGE_CONFIG or
+legacy SPFL_CONFIG). Env overrides: PESFORGE_DIR / SPFL_DIR, PESFORGE_STATE / SPFL_STATE.
 """
 
 from __future__ import annotations
@@ -13,9 +14,14 @@ import shutil
 
 VERSION = "2.0"
 APP_NAME = "PESForge"
+IS_WINDOWS = os.name == "nt"
 
-CONFIG_HOME = os.environ.get("XDG_CONFIG_HOME") or "~/.config"
-DATA_HOME = os.environ.get("XDG_DATA_HOME") or "~/.local/share"
+if IS_WINDOWS:
+    CONFIG_HOME = os.environ.get("APPDATA") or "~/AppData/Roaming"
+    DATA_HOME = os.environ.get("LOCALAPPDATA") or "~/AppData/Local"
+else:
+    CONFIG_HOME = os.environ.get("XDG_CONFIG_HOME") or "~/.config"
+    DATA_HOME = os.environ.get("XDG_DATA_HOME") or "~/.local/share"
 
 CONFIG_PATH = os.path.expanduser(
     os.environ.get(
@@ -44,16 +50,37 @@ DEFAULTS = {
     "recent_databases": [],
 }
 
-SEARCH_ROOTS = (
-    "~/Games",
-    "~/games",
-    "~/.local/share/Steam/steamapps/common",
-    "~/.steam/steam/steamapps/common",
-    "~/.local/share/lutris/games",
-    "~/Documents",
-    "/run/media",
-    "/media",
-)
+if IS_WINDOWS:
+    # Steam libraries, KONAMI installs and loose game folders on every local drive.
+    _WINDOWS_ROOTS = tuple(
+        pattern
+        for drive in (f"{letter}:/" for letter in "CDEFGHIJKLMNOPQRSTUVWXYZ" if os.path.isdir(f"{letter}:/"))
+        for pattern in (
+            f"{drive}Program Files (x86)/Steam/steamapps/common",
+            f"{drive}Program Files/Steam/steamapps/common",
+            f"{drive}SteamLibrary/steamapps/common",
+            f"{drive}Program Files (x86)",
+            f"{drive}Program Files",
+            f"{drive}Games",
+        )
+    )
+    SEARCH_ROOTS = (
+        "~/Games",
+        "~/games",
+        "~/Documents",
+        *_WINDOWS_ROOTS,
+    )
+else:
+    SEARCH_ROOTS = (
+        "~/Games",
+        "~/games",
+        "~/.local/share/Steam/steamapps/common",
+        "~/.steam/steam/steamapps/common",
+        "~/.local/share/lutris/games",
+        "~/Documents",
+        "/run/media",
+        "/media",
+    )
 MAX_DEPTH = 4
 SKIP_DIRS = {
     "node_modules",
@@ -115,7 +142,12 @@ def edit_save_files() -> list[str]:
     patterns = (
         "~/.local/share/wineprefixes/*/drive_c/users/*/Documents/SPGAME/Football Life/*/save/EDIT*",
         "~/.local/share/wineprefixes/*/drive_c/users/*/Documents/KONAMI/*/save/EDIT*",
+        "~/Documents/SPGAME/Football Life/*/save/EDIT*",
         "~/Documents/KONAMI/*/save/EDIT*",
+        "~/Documents/KONAMI/*/*/save/EDIT*",
+        "~/OneDrive/Documents/SPGAME/Football Life/*/save/EDIT*",
+        "~/OneDrive/Documents/KONAMI/*/*/save/EDIT*",
+        "~/OneDrive/Documents/KONAMI/*/save/EDIT*",
     )
     hits: list[str] = []
     seen: set[str] = set()

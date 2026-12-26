@@ -7,6 +7,7 @@ import os
 import struct
 
 from pesforge.core import backups as _backups
+from pesforge.core.paths import windows_install_patterns
 from pesforge.formats._classic import (
     CREATED,
     EDIT_SAVE,
@@ -278,10 +279,12 @@ GAME_DIRS = (
     "~/.local/share/wineprefixes/*/drive_c/Program Files*/Pro Evolution Soccer 5",
     "~/.steam/steam/steamapps/common/Pro Evolution Soccer 5",
     "~/.local/share/Steam/steamapps/common/Pro Evolution Soccer 5",
-)
+) + windows_install_patterns("Pro Evolution Soccer 5", "PES 5*", "PES5*")
 LIVE_FILES = (
     "~/Documents/P5OSOF/Pro Evolution Soccer 5/save/folder1/" + OPT_NAME,
     "~/Documents/KONAMI/Pro Evolution Soccer 5/save/folder1/" + OPT_NAME,
+    "~/OneDrive/Documents/P5OSOF/Pro Evolution Soccer 5/save/folder1/" + OPT_NAME,
+    "~/OneDrive/Documents/KONAMI/Pro Evolution Soccer 5/save/folder1/" + OPT_NAME,
 )
 
 

@@ -12,6 +12,7 @@ from pesforge.core import backups as _backups
 from pesforge.core import config as settings
 from pesforge.core import cpk as _cpk
 from pesforge.core.bitfields import bit_get, bit_set, decode_utf8_slot, encode_utf8_slot
+from pesforge.core.paths import windows_install_patterns
 from pesforge.core.wesys import is_wesys, wesys_pack
 from pesforge.data import read_data
 from pesforge.formats._common import PidIndexMixin
@@ -720,6 +721,10 @@ GAME_DIRS = (
     "~/.wine/drive_c/Program Files (x86)/Pro Evolution Soccer 2021",
     "~/.steam/steam/steamapps/common/eFootball PES 2021*",
     "~/.local/share/Steam/steamapps/common/eFootball PES 2021*",
+) + windows_install_patterns(
+    "SP Football Life*",
+    "eFootball PES 2021*",
+    "Pro Evolution Soccer 2021",
 )
 
 

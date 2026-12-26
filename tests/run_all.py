@@ -51,7 +51,7 @@ def cli(box, *args, expect=0):
                SPFL_CONFIG=os.path.join(box, "state", "config.json"),
                PYTHONPATH=ROOT)
     p = subprocess.run([sys.executable, "-m", "pesforge.cli.main", "2021"] + list(args),
-                       capture_output=True, text=True, env=env)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
     assert p.returncode == expect, f"{args} -> rc {p.returncode}\n{p.stdout}\n{p.stderr}"
     return p.stdout + p.stderr
 
@@ -289,7 +289,7 @@ def test_settings():
     env.pop("SPFL_DIR", None)
     env.pop("PESFORGE_DIR", None)
     p = subprocess.run([sys.executable, "-m", "pesforge.cli.main", "2021", "--squad", "Arsenal"],
-                       capture_output=True, text=True, env=env)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
     assert p.returncode == 0, p.stderr
     assert "team id 101" in p.stdout, p.stdout[:200]
 
@@ -400,6 +400,16 @@ def test_config_defaults_and_recent():
         shutil.rmtree(box, ignore_errors=True)
 
 
+def test_game_running_probe_reports_live_processes():
+    """Post-save 'game running' probe works without pgrep or /proc (i.e. on Windows)."""
+    from pesforge.core import proc
+    assert proc.game_running(("pesforge-no-such-game.exe", "PES_NO_SUCH_GAME")) is False
+    assert proc.game_running("pesforge-no-such-game.exe") is False
+    me = os.path.basename(sys.executable)
+    if os.name == "nt" or os.path.isdir("/proc"):
+        assert proc.game_running(me) is True, me
+
+
 def test_settings_migration():
     """First run as PESForge takes the old spfl27-editor config and state with it."""
     box = tempfile.mkdtemp(prefix="pesforge-mig-")
@@ -411,16 +421,23 @@ def test_settings_migration():
         f.write('{"game_dir": "/games/x"}')
     with open(os.path.join(old_state, "portraits", "7511.png"), "w") as f:
         f.write("x")
-    env = dict(os.environ, HOME=box, XDG_CONFIG_HOME=os.path.join(box, "config"),
-               XDG_DATA_HOME=os.path.join(box, "data"), PYTHONPATH=ROOT)
+    env = dict(os.environ, HOME=box, PYTHONPATH=ROOT)
+    if os.name == "nt":                       # Windows: %APPDATA% / %LOCALAPPDATA%
+        env.update(APPDATA=os.path.join(box, "config"), LOCALAPPDATA=os.path.join(box, "data"))
+    else:                                     # Linux/macOS: XDG base directories
+        env.update(XDG_CONFIG_HOME=os.path.join(box, "config"),
+                   XDG_DATA_HOME=os.path.join(box, "data"))
     for k in ("SPFL_CONFIG", "SPFL_STATE", "PESFORGE_CONFIG", "PESFORGE_STATE"):
         env.pop(k, None)
     out = subprocess.run([sys.executable, "-c",
                           "from pesforge.core import config as settings; settings.init_paths(); "
                           "print(settings.CONFIG_PATH); print(settings.state_dir())"],
-                         cwd=ROOT, env=env, capture_output=True, text=True, check=True).stdout.split()
-    assert out[0].endswith("/config/pesforge/config.json"), out
-    assert out[1].endswith("/data/pesforge"), out
+                         cwd=ROOT, env=env, capture_output=True, text=True,
+                         encoding="utf-8", errors="replace", check=True).stdout.split()
+    want_cfg = os.path.join("config", "pesforge", "config.json")
+    want_state = os.path.join("data", "pesforge")
+    assert out[0].endswith(want_cfg), out
+    assert out[1].endswith(want_state), out
     with open(out[0]) as f:
         assert json.load(f)["game_dir"] == "/games/x"
     assert os.path.exists(os.path.join(out[1], "portraits", "7511.png")), out[1]
@@ -610,7 +627,7 @@ def cli2015(box, *args, expect=0):
                SPFL_CONFIG=os.path.join(box, "state", "config.json"),
                PYTHONPATH=ROOT)
     p = subprocess.run([sys.executable, "-m", "pesforge.cli.main", "2015"] + list(args),
-                       capture_output=True, text=True, env=env)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
     assert p.returncode == expect, f"{args} -> rc {p.returncode}\n{p.stdout}\n{p.stderr}"
     return p.stdout + p.stderr
 
@@ -1358,7 +1375,7 @@ def test_data_layer_imports_stay_toolkit_free():
         "print('toolkit-free', not bad, bad)\n"
     ) % ROOT
     out = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True,
-                         timeout=120)
+                         encoding="utf-8", errors="replace", timeout=120)
     text = out.stdout + out.stderr
     assert "toolkit-free True" in text, text[-500:]
 
@@ -1373,7 +1390,7 @@ def _rpc_client(box):
     proc = subprocess.Popen(
         [sys.executable, "-u", "-m", "pesforge.rpc"],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        text=True, env=env, bufsize=1,
+        text=True, encoding="utf-8", errors="replace", env=env, bufsize=1,
     )
     seq = [0]
 

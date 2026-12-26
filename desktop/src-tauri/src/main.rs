@@ -52,13 +52,34 @@ fn open_in_file_manager(path: String) -> Result<(), String> {
     } else {
         target
     };
-    Command::new("xdg-open")
-        .arg(dir)
-        .spawn()
-        .map_err(|e| format!("Failed to open path: {e}"))?;
-    Ok(())
-}
 
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        let mut cmd = Command::new("explorer");
+        if target.is_file() {
+            // Select the file inside its folder; raw_arg keeps spaces in the path intact.
+            cmd.raw_arg(format!("/select,\"{}\"", target.display()));
+        } else {
+            cmd.arg(dir);
+        }
+        cmd.creation_flags(CREATE_NO_WINDOW);
+        cmd.spawn()
+            .map_err(|e| format!("Failed to open path: {e}"))?;
+        return Ok(());
+    }
+
+    #[cfg(not(windows))]
+    {
+        let _ = target;
+        Command::new("xdg-open")
+            .arg(dir)
+            .spawn()
+            .map_err(|e| format!("Failed to open path: {e}"))?;
+        Ok(())
+    }
+}
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
