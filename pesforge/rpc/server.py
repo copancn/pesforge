@@ -11,7 +11,7 @@ from .session import Session
 
 def dispatch(session: Session, method: str, params: dict):
     handlers = {
-        "ping": lambda: {"ok": True, "version": "2.0.0"},
+        "ping": lambda: {"ok": True, "version": "2.1.0"},
         "get_config_and_theme": lambda: session.get_config_and_theme(**params),
         "set_config": lambda: session.set_config(**params),
         "get_state": lambda: session.get_state(),

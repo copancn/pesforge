@@ -7,7 +7,7 @@
 **跨代实况足球球员与俱乐部数据库编辑器 · 支持 Linux 与 Windows**
 
 [![CI](https://github.com/Binz120/pesforge/actions/workflows/ci.yml/badge.svg)](https://github.com/Binz120/pesforge/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-2.0.0-f0a63f?style=flat-square&labelColor=1a1511)
+![Version](https://img.shields.io/badge/version-2.1.0-f0a63f?style=flat-square&labelColor=1a1511)
 ![Stack](https://img.shields.io/badge/Tauri%202-React%20%2B%20Rust%20%2B%20Python-f0a63f?style=flat-square&labelColor=1a1511)
 ![Python](https://img.shields.io/badge/python-3.10%2B%20(stdlib%20only)-ab937c?style=flat-square&labelColor=1a1511)
 ![Platforms](https://img.shields.io/badge/Windows%20%7C%20Linux%20AppImage%20%C2%B7%20.deb%20%C2%B7%20.rpm%20%C2%B7%20MSI%20%C2%B7%20NSIS-ab937c?style=flat-square&labelColor=1a1511)

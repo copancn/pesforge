@@ -1,6 +1,6 @@
 [package]
 name = "pesforge"
-version = "2.0.0"
+version = "2.1.0"
 description = "Cross-vintage Pro Evolution Soccer player & club database editor"
 authors = ["PESForge Contributors"]
 repository = "https://github.com/Binz120/pesforge"
